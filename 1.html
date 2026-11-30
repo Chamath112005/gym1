@@ -1,0 +1,1567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weekly Lift</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0F141A;
+    --surface: #161D25;
+    --raised: #1E2831;
+    --line: #2A3541;
+    --ink: #EAF0F4;
+    --muted: #8D9CA9;
+    --gold: #D9B96B;
+    --gold-ink: #1A1608;
+    --good: #4FD1B0;
+    --warn: #FF8A80;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Archivo", system-ui, sans-serif; font-size: 16px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .display { font-stretch: 125%; font-weight: 800; letter-spacing: -0.015em; line-height: 1.02; margin: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+  button { font-family: inherit; }
+
+  /* ---------- shell: side rail on desktop, bottom bar on phones ---------- */
+  .shell { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: 100vh; }
+  .rail {
+    position: sticky; top: 0; height: 100vh; padding: 26px 16px 22px;
+    border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 30px;
+  }
+  .brand { font-stretch: 125%; font-weight: 800; font-size: 21px; letter-spacing: -0.01em; padding: 0 10px; }
+  .brand span { color: var(--gold); }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav:empty { display: none; }
+  .nav button {
+    display: flex; align-items: center; gap: 12px; background: none; border: 0; color: var(--muted);
+    font-weight: 600; font-size: 16px; padding: 11px 12px; border-radius: 12px; cursor: pointer; text-align: left;
+  }
+  .nav button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .nav button:hover { color: var(--ink); background: var(--surface); }
+  .nav button[aria-current="page"] { color: var(--gold-ink); background: var(--gold); }
+  #topRight { margin-top: auto; }
+  .main { padding: 34px 32px 64px; max-width: 900px; width: 100%; }
+
+  body.anon .shell { display: block; }
+  body.anon .rail { position: static; height: auto; flex-direction: row; justify-content: space-between; align-items: center; border: 0; padding: 22px 16px 0; max-width: 920px; margin: 0 auto; }
+  body.anon #topRight { margin: 0; }
+  body.anon .main { margin: 0 auto; padding-top: 12px; }
+
+  @media (max-width: 860px) {
+    .shell { display: block; }
+    .rail { position: static; height: auto; flex-direction: row; justify-content: space-between; align-items: center; border: 0; padding: 18px 16px 0; gap: 12px; }
+    .nav {
+      position: fixed; z-index: 30; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      flex-direction: row; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 5px;
+    }
+    .nav button { flex: 1; flex-direction: column; gap: 2px; font-size: 12px; padding: 8px 2px; justify-content: center; text-align: center; }
+    #topRight { margin: 0; }
+    .main { padding: 18px 16px calc(112px + env(safe-area-inset-bottom, 0px)); }
+  }
+
+  /* ---------- shared ---------- */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; }
+  .narrow { max-width: 440px; margin: 20px auto 0; }
+  .sub { color: var(--muted); margin: 0; }
+  label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; color: var(--muted); }
+  input, select {
+    width: 100%; padding: 12px 13px; font: inherit; color: var(--ink);
+    background: var(--bg); border: 1px solid #364453; border-radius: 10px; color-scheme: dark;
+  }
+  input::placeholder { color: #5E6D7A; }
+  input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible {
+    outline: 2px solid var(--gold); outline-offset: 2px;
+  }
+  .field { margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 520px) { .grid3 { grid-template-columns: 1fr 1fr; } }
+
+  .btn { background: var(--gold); color: var(--gold-ink); border: 0; border-radius: 12px; padding: 13px 20px; font-weight: 700; font-size: 16px; cursor: pointer; }
+  .btn:hover { filter: brightness(1.07); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.55; cursor: wait; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid #435262; }
+  .btn.ghost:hover { background: var(--raised); filter: none; }
+  .btn.small { padding: 8px 12px; font-size: 14px; }
+  .btn.danger { color: var(--warn); border-color: #5B3A3A; }
+  .btn.full { width: 100%; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .msg { min-height: 1.4em; margin: 12px 0 0; font-size: 15px; }
+  .msg.err { color: var(--warn); }
+  .msg.good { color: var(--good); }
+  .tabs { display: flex; gap: 4px; margin: 20px 0; border-bottom: 1px solid var(--line); }
+  .tabs button { background: none; border: 0; padding: 10px 14px; font-weight: 600; font-size: 16px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--gold); }
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .head h2 { font-size: clamp(38px, 7vw, 64px); }
+  .head p { margin: 8px 0 0; }
+  .notice { background: rgba(217,185,107,0.12); border: 1px solid rgba(217,185,107,0.4); border-radius: 12px; padding: 16px; }
+  .notice code { background: var(--raised); padding: 1px 6px; border-radius: 5px; }
+  .pill { background: rgba(217,185,107,0.14); color: var(--gold); border: 1px solid rgba(217,185,107,0.35); border-radius: 999px; padding: 2px 10px; font-weight: 700; font-size: 14px; }
+  .pill.x { background: rgba(79,209,176,0.12); color: var(--good); border-color: rgba(79,209,176,0.35); }
+
+  /* ---------- animated figure ---------- */
+  .fig { width: 100%; height: auto; display: block; }
+  .fig .limb { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; fill: none; }
+  .fig .far { opacity: 0.45; }
+  .fig .head { fill: var(--bg); stroke: var(--ink); stroke-width: 4; }
+  .fig .floor { stroke: #33414F; stroke-width: 3; stroke-linecap: round; }
+  .fig .prop { stroke: #4A5C6D; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; fill: #26313C; }
+  .fig .plate { fill: none; stroke: var(--gold); stroke-width: 5; }
+  .fig .db { fill: var(--gold); stroke: var(--gold); }
+  .fig .cable { stroke: #7C8D9B; stroke-width: 2; }
+  .fig .pulley { fill: #7C8D9B; }
+
+  /* ---------- today ---------- */
+  .hero { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .hero h2 { font-size: clamp(42px, 8vw, 72px); }
+  .ring { position: relative; width: 98px; height: 98px; flex: none; }
+  .ring svg { width: 100%; height: 100%; display: block; }
+  .ring .trk { fill: none; stroke: var(--raised); stroke-width: 9; }
+  .ring .bar { fill: none; stroke: var(--gold); stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset .5s cubic-bezier(.3,.7,.3,1); }
+  .ringtxt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
+  .ringtxt b { font-stretch: 112%; font-weight: 800; font-size: 26px; }
+  .ringtxt span { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  .weekbar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 20px; }
+  .wd { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 0 12px; color: var(--muted); font-weight: 700; font-size: 14px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .wd:disabled { opacity: 0.4; cursor: default; }
+  .wd i { position: relative; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); }
+  .wd.plan i { border-color: #5F7080; }
+  .wd.done i { background: var(--gold); border-color: var(--gold); }
+  .wd.done i::after { content: ""; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--gold-ink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+  .wd.now { color: var(--gold); }
+  .wd.sel { background: var(--raised); border-color: var(--gold); color: var(--ink); }
+
+  .picker { display: grid; grid-template-columns: 190px 1fr; gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 520px) { .picker { grid-template-columns: 1fr; } }
+
+  .ex { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
+  .ex-head { display: flex; gap: 14px; margin-bottom: 14px; }
+  .thumb { width: 112px; flex: none; align-self: flex-start; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 4px; cursor: pointer; position: relative; }
+  .thumb:hover { border-color: var(--gold); }
+  .thumb em { position: absolute; right: 6px; bottom: 5px; font-style: normal; font-size: 11px; font-weight: 700; color: var(--gold); }
+  .thumb.none { display: grid; place-items: center; height: 72px; color: var(--muted); font-size: 13px; cursor: default; }
+  .ex-info { flex: 1; min-width: 0; }
+  .ex-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .ex-top h3 { font-size: 20px; font-stretch: 112%; }
+  .ex-top .scheme { color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .hints { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 14px; color: var(--muted); }
+  .sets { display: grid; grid-template-columns: 38px 1fr 1fr; gap: 8px; align-items: center; }
+  .sets .col { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .sets .n { color: var(--muted); font-weight: 700; }
+  .sets input { text-align: center; font-weight: 700; font-size: 18px; padding: 11px 8px; font-variant-numeric: tabular-nums; }
+  .rmx { background: none; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; cursor: pointer; padding: 6px 0 0; }
+  .rest-card { text-align: center; padding: 40px 18px; }
+  .rest-card h3 { font-size: 32px; margin-bottom: 8px; }
+  .locked { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; color: var(--muted); margin-bottom: 14px; }
+  .locked svg { width: 20px; height: 20px; flex: none; stroke: var(--gold); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; margin-top: 2px; }
+
+  details.addx { border: 1.5px dashed #46586A; border-radius: 18px; margin: 4px 0 18px; }
+  details.addx summary { list-style: none; cursor: pointer; padding: 16px 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  details.addx summary::-webkit-details-marker { display: none; }
+  details.addx summary::before { content: "+"; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--raised); color: var(--gold); font-size: 18px; line-height: 1; }
+  details.addx[open] summary::before { content: "\2212"; }
+  .addx-body { padding: 0 18px 18px; display: grid; grid-template-columns: 1fr 110px auto; gap: 10px; align-items: end; }
+  @media (max-width: 560px) { .addx-body { grid-template-columns: 1fr 1fr; } .addx-body .btn { grid-column: 1 / -1; } .addx-body .field:first-child { grid-column: 1 / -1; } }
+  .addx-body .field { margin: 0; }
+
+  /* ---------- rest timer ---------- */
+  .restbar {
+    position: fixed; z-index: 40; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 14px;
+    background: var(--raised); border: 1px solid var(--gold); border-radius: 16px; padding: 12px 14px 12px 18px;
+    font-weight: 800; font-stretch: 112%; font-size: 20px;
+  }
+  .restbar[hidden] { display: none; }
+  .restbar.done { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+  .restbar button { background: transparent; border: 1px solid currentColor; color: inherit; border-radius: 9px; padding: 6px 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  @media (max-width: 860px) { .restbar { left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); justify-content: space-between; } }
+
+  /* ---------- schedule ---------- */
+  .basis { margin: 0 0 18px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; color: var(--muted); }
+  .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 20px; }
+  .strip a { text-decoration: none; text-align: center; padding: 11px 0 9px; border-radius: 12px; border: 1px solid var(--line); color: var(--muted); }
+  .strip a b { display: block; font-stretch: 112%; font-weight: 800; font-size: 17px; line-height: 1.1; }
+  .strip a span { font-size: 12px; }
+  .strip a.on { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+  .strip a.off { pointer-events: none; opacity: 0.6; }
+  .strip a.today { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--gold); }
+  .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .day { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; scroll-margin-top: 16px; }
+  .day header { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 18px; background: var(--raised); }
+  .day header h3 { font-size: 24px; }
+  .day header span { color: var(--gold); font-weight: 700; }
+  .day ol { list-style: none; margin: 0; padding: 0; }
+  .day li { display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 12px; border-top: 1px solid var(--line); }
+  .day li .mini { width: 76px; flex: none; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 2px; cursor: pointer; }
+  .day li .mini:hover { border-color: var(--gold); }
+  .day li .nm { flex: 1; min-width: 0; font-weight: 600; }
+  .day li small { display: block; color: var(--gold); font-weight: 600; font-size: 13px; }
+  .day li .sr { font-weight: 700; white-space: nowrap; }
+
+  /* ---------- stats + history ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 22px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .stat dt { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .stat dd { margin: 4px 0 0; font-stretch: 112%; font-weight: 800; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .stat dd small { font-size: 13px; font-weight: 600; color: var(--muted); font-stretch: 100%; }
+  @media (max-width: 620px) { .stats { grid-template-columns: 1fr 1fr; } }
+  details.sess { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 10px; }
+  details.sess summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  details.sess summary::-webkit-details-marker { display: none; }
+  details.sess summary b { font-stretch: 112%; font-weight: 800; font-size: 18px; display: block; }
+  details.sess summary span { color: var(--muted); font-size: 14px; }
+  details.sess[open] summary { border-bottom: 1px solid var(--line); }
+  .sess-body { padding: 6px 18px 16px; }
+  .sess-ex { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .sess-ex:last-of-type { border-bottom: 0; }
+  .sess-ex b { font-weight: 700; }
+  .sess-ex div { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+
+
+  /* ---------- library ---------- */
+  .lib-search { margin-bottom: 4px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 8px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 7px 15px; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .chip:hover { color: var(--ink); }
+  .chip[aria-pressed="true"] { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+  .lib-count { margin: 6px 0 14px; font-size: 14px; }
+  .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .lib-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+  .lib-thumb { background: var(--bg); border: 0; border-bottom: 1px solid var(--line); padding: 10px 26px 4px; cursor: pointer; width: 100%; }
+  .lib-thumb:hover { background: #121A21; }
+  .lib-info { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .lib-info h3 { font-size: 17px; font-stretch: 108%; }
+  .lib-info .sub { font-size: 14px; }
+  .lib-info .btn { margin-top: auto; align-self: flex-start; }
+
+
+  /* ---------- real photos ---------- */
+  .ph { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 10px; background: #0B1015; }
+  .ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph img.b { opacity: 0; animation: phflip 2.6s ease-in-out infinite; }
+  @keyframes phflip { 0%, 30% { opacity: 0; } 45%, 80% { opacity: 1; } 95%, 100% { opacity: 0; } }
+  .thumb:has(.ph), .mini:has(.ph) { padding: 3px; }
+  .lib-thumb:has(.ph) { padding: 0; }
+  .lib-thumb .ph { border-radius: 0; }
+  .how-fig:has(.ph) { padding: 0; }
+  .how-fig .ph { border-radius: 0; }
+  .seg { display: flex; gap: 4px; padding: 10px 12px 0; background: var(--bg); }
+  .seg button { flex: 1; background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: 10px; padding: 8px; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .seg button.on { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); }
+  .credit { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+  @media (prefers-reduced-motion: reduce) { .ph img.b { animation: none; } }
+
+  /* ---------- how-to dialog ---------- */
+  dialog.how { width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; padding: 0; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--ink); }
+  dialog.how::backdrop { background: rgba(6, 9, 12, 0.72); }
+  .how-fig { background: var(--bg); padding: 18px 28px 10px; border-bottom: 1px solid var(--line); }
+  .how-body { padding: 20px 22px 22px; }
+  .how-body h3 { font-size: 28px; margin-bottom: 6px; }
+  .how-body ol { margin: 16px 0; padding-left: 22px; }
+  .how-body li { margin-bottom: 10px; padding-left: 4px; }
+  .how-body li::marker { color: var(--gold); font-weight: 800; }
+  .tipbox { background: var(--raised); border-radius: 12px; padding: 12px 14px; color: var(--muted); font-size: 14px; margin-bottom: 16px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .ring .bar { transition: none; } }
+</style>
+</head>
+<body class="anon">
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">Weekly <span>Lift</span></div>
+    <nav id="nav" class="nav" aria-label="Main"></nav>
+    <div id="topRight"></div>
+  </aside>
+  <main class="main" id="app"></main>
+</div>
+<div id="restbar" class="restbar" role="status" hidden><span id="restTxt" class="num"></span><button id="restSkip" type="button">Skip</button></div>
+<dialog id="how" class="how"><div id="howBody"></div></dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* ============ 1. Put your own Supabase values here ============ */
+const SUPABASE_URL = "ttps://iconthxqkvmaspegrhum.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imljb250aHhxa3ZtYXNwZWdyaHVtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTAxNDksImV4cCI6MjExMTQyNjE0OX0.BjrHamTyDWO_gvwnDeDu39vtmKL9xMoqYVG_2Eu2dQw";
+/* ================================================================ */
+
+const configured = !SUPABASE_URL.startsWith("PASTE") && !SUPABASE_ANON_KEY.startsWith("PASTE");
+const db = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+/* ---------- helpers ---------- */
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEK_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const localISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const parseISO = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const weekdayIdx = (d) => (d.getDay() + 6) % 7;
+const fmtLong = (iso) => parseISO(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const fmtShort = (iso) => parseISO(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const daysBetween = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
+const kg = (n) => (Math.round(Number(n) * 10) / 10).toString();
+const round05 = (n) => Math.round(n * 2) / 2;
+
+const state = {
+  user: null, profile: null, schedule: null, logs: [],
+  authMode: "login", view: "today", ready: false,
+  sessionDate: localISO(new Date()), sessionDayIdx: null,
+  extras: {}, draft: null, libQ: "", libCat: "All"
+};
+
+function setMsg(text, kind) {
+  const el = $("#msg");
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "msg" + (kind ? " " + kind : "");
+}
+
+/* ============ 2. Exercise demos: small animated stick figures ============ */
+/* Each template has two poses (A and B) and the figure glides between them.   */
+const STAND = { h: [100, 16], n: [100, 28], p: [100, 72], k: [100, 106], a: [100, 142] };
+const FRONT = { h: [100, 14], n: [100, 28], p: [100, 72], k: [94, 106], a: [92, 142], k2: [106, 106], a2: [108, 142], f: [84, 142], f2: [116, 142] };
+const LYING = { h: [34, 100], n: [48, 102], p: [92, 102], k: [120, 106], a: [122, 142] };
+const BENT = { h: [134, 58], n: [122, 64], p: [78, 78], k: [88, 110], a: [90, 142] };
+const SEATED = { h: [92, 52], n: [90, 64], p: [90, 108], k: [120, 106], a: [122, 142] };
+
+const SC = {
+  bench: `<rect class="prop" x="26" y="108" width="108" height="7" rx="3"/><line class="prop" x1="40" y1="115" x2="40" y2="142"/><line class="prop" x1="120" y1="115" x2="120" y2="142"/>`,
+  pulldown: `<rect class="prop" x="68" y="112" width="64" height="6" rx="3"/><line class="prop" x1="100" y1="118" x2="100" y2="142"/>`,
+  row: `<rect class="prop" x="48" y="114" width="44" height="6" rx="3"/><line class="prop" x1="70" y1="120" x2="70" y2="142"/><line class="prop" x1="134" y1="104" x2="134" y2="138"/>`,
+  ext: `<rect class="prop" x="54" y="104" width="62" height="6" rx="3"/><line class="prop" x1="58" y1="104" x2="62" y2="36"/><line class="prop" x1="84" y1="110" x2="84" y2="142"/>`,
+  curl: `<rect class="prop" x="30" y="106" width="112" height="7" rx="3"/><line class="prop" x1="44" y1="113" x2="44" y2="142"/><line class="prop" x1="128" y1="113" x2="128" y2="142"/>`,
+  bar: `<line class="prop" x1="64" y1="-14" x2="136" y2="-14"/>`,
+  press: `<line class="prop" x1="26" y1="88" x2="70" y2="122"/>` +
+    `<line class="prop" x1="122" y1="82" x2="122" y2="126"><animate attributeName="x1" values="122;122;136;136;122" keyTimes="0;.12;.5;.62;1" dur="2.8s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.5 0 .5 1;0 0 1 1;.5 0 .5 1"/><animate attributeName="x2" values="122;122;136;136;122" keyTimes="0;.12;.5;.62;1" dur="2.8s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.5 0 .5 1;0 0 1 1;.5 0 .5 1"/></line>`
+};
+
+SC.machseat = `<rect class="prop" x="58" y="112" width="48" height="6" rx="3"/><line class="prop" x1="82" y1="118" x2="82" y2="142"/><line class="prop" x1="62" y1="38" x2="66" y2="106"/>`;
+SC.machrow = SC.machseat + `<line class="prop" x1="94" y1="52" x2="94" y2="94"/>`;
+SC.machpreacher = SC.machseat + `<line class="prop" x1="98" y1="70" x2="116" y2="102"/>`;
+SC.smith = `<line class="prop" x1="96" y1="-24" x2="96" y2="144"/>`;
+SC.benchsmith = SC.bench + `<line class="prop" x1="50" y1="-24" x2="50" y2="108"/>`;
+SC.smithohp = SC.machseat + `<line class="prop" x1="86" y1="-24" x2="86" y2="108"/>`;
+SC.dipbar = `<line class="prop" x1="86" y1="80" x2="116" y2="80"/><line class="prop" x1="86" y1="80" x2="86" y2="142"/>`;
+SC.seatcalf = `<rect class="prop" x="50" y="108" width="40" height="6" rx="3"/><rect class="prop" x="94" y="84" width="22" height="8" rx="3"/><rect class="prop" x="114" y="139" width="28" height="6" rx="2"/>`;
+SC.glute = `<rect class="prop" x="134" y="44" width="8" height="46" rx="3"/>`;
+SC.fseat = `<rect class="prop" x="78" y="90" width="44" height="6" rx="3"/>`;
+
+const TPL = {
+  squat:    { A: { h: [94, 16], n: [92, 28], p: [90, 74], k: [92, 108], a: [90, 142], e: [102, 48], w: [114, 38] },
+              B: { h: [108, 60], n: [102, 72], p: [78, 112], k: [112, 112], a: [90, 142], e: [116, 90], w: [132, 78] } },
+  hinge:    { A: { h: [100, 16], n: [100, 28], p: [96, 72], k: [98, 106], a: [96, 142], e: [102, 52], w: [104, 76] },
+              B: { h: [134, 64], n: [122, 66], p: [78, 76], k: [88, 108], a: [92, 142], e: [124, 92], w: [124, 116] } },
+  ohp:      { A: { ...STAND, e: [112, 46], w: [106, 22] }, B: { ...STAND, e: [104, 4], w: [102, -16] } },
+  bench:    { scene: "bench", A: { ...LYING, e: [58, 112], w: [50, 90] }, B: { ...LYING, e: [50, 78], w: [50, 54] } },
+  flybench: { scene: "bench", A: { ...LYING, e: [58, 108], w: [64, 114] }, B: { ...LYING, e: [50, 78], w: [50, 54] } },
+  pullover: { scene: "bench", A: { ...LYING, e: [50, 78], w: [50, 54] }, B: { ...LYING, e: [28, 92], w: [8, 96] } },
+  pushup:   { A: { h: [162, 86], n: [150, 92], p: [106, 110], k: [73, 124], a: [40, 138], e: [150, 116], w: [150, 140], f: [38, 142] },
+              B: { h: [164, 120], n: [150, 122], p: [106, 128], k: [73, 134], a: [40, 138], e: [134, 134], w: [150, 140], f: [38, 142] } },
+  row:      { A: { ...BENT, e: [124, 88], w: [124, 112] }, B: { ...BENT, e: [100, 76], w: [116, 86] } },
+  pulldown: { scene: "pulldown", A: { ...SEATED, e: [96, 38], w: [100, 14] }, B: { ...SEATED, e: [78, 86], w: [100, 72] } },
+  cablerow: { scene: "row", A: { h: [68, 52], n: [66, 64], p: [70, 110], k: [100, 104], a: [128, 118], e: [92, 70], w: [118, 76] },
+              B: { h: [68, 52], n: [66, 64], p: [70, 110], k: [100, 104], a: [128, 118], e: [52, 84], w: [84, 80] } },
+  curl:     { A: { ...STAND, e: [102, 52], w: [104, 76] }, B: { ...STAND, e: [104, 52], w: [120, 36] } },
+  triext:   { A: { ...STAND, e: [104, 4], w: [92, 20] }, B: { ...STAND, e: [103, 4], w: [103, -18] } },
+  pushdown: { A: { ...STAND, e: [104, 54], w: [122, 50] }, B: { ...STAND, e: [104, 54], w: [108, 80] } },
+  kickback: { A: { ...BENT, e: [100, 74], w: [102, 98] }, B: { ...BENT, e: [100, 74], w: [76, 78] } },
+  facepull: { A: { ...STAND, e: [116, 34], w: [138, 32] }, B: { ...STAND, e: [92, 36], w: [110, 22] } },
+  lateral:  { front: true, A: { ...FRONT, e: [88, 52], w: [86, 76], e2: [112, 52], w2: [114, 76] },
+              B: { ...FRONT, e: [76, 32], w: [52, 34], e2: [124, 32], w2: [148, 34] } },
+  fly:      { front: true, A: { ...FRONT, e: [80, 40], w: [58, 30], e2: [120, 40], w2: [142, 30] },
+              B: { ...FRONT, e: [88, 52], w: [98, 54], e2: [112, 52], w2: [102, 54] } },
+  shrug:    { front: true, A: { ...FRONT, e: [88, 52], w: [86, 76], e2: [112, 52], w2: [114, 76] },
+              B: { ...FRONT, h: [100, 8], n: [100, 22], e: [88, 46], w: [86, 70], e2: [112, 46], w2: [114, 70] } },
+  lunge:    { A: { h: [98, 16], n: [98, 28], p: [98, 72], k: [100, 106], a: [100, 142], k2: [96, 106], a2: [96, 142], f2: [108, 142], e: [100, 52], w: [102, 76] },
+              B: { h: [98, 34], n: [98, 46], p: [98, 90], k: [124, 106], a: [122, 142], k2: [82, 120], a2: [54, 138], f2: [48, 142], e: [100, 70], w: [102, 94] } },
+  calf:     { A: { ...STAND, e: [100, 52], w: [101, 76], f: [112, 142] },
+              B: { h: [100, 6], n: [100, 18], p: [100, 62], k: [100, 96], a: [100, 132], e: [100, 42], w: [101, 66], f: [110, 142] } },
+  legext:   { scene: "ext", A: { h: [70, 44], n: [68, 56], p: [80, 100], k: [110, 100], a: [112, 134], e: [78, 80], w: [90, 98] },
+              B: { h: [70, 44], n: [68, 56], p: [80, 100], k: [110, 100], a: [146, 98], e: [78, 80], w: [90, 98] } },
+  legcurl:  { scene: "curl", A: { h: [40, 92], n: [52, 98], p: [96, 100], k: [130, 100], a: [166, 100], e: [50, 110], w: [62, 112] },
+              B: { h: [40, 92], n: [52, 98], p: [96, 100], k: [130, 100], a: [136, 64], f: [148, 60], e: [50, 110], w: [62, 112] } },
+  legpress: { scene: "press", A: { h: [30, 92], n: [42, 98], p: [70, 116], k: [96, 88], a: [118, 106], e: [52, 112], w: [64, 116] },
+              B: { h: [30, 92], n: [42, 98], p: [70, 116], k: [100, 102], a: [132, 90], e: [52, 112], w: [64, 116] } },
+  bridge:   { A: { h: [30, 132], n: [44, 134], p: [86, 132], k: [110, 108], a: [118, 140], e: [56, 138], w: [72, 138] },
+              B: { h: [30, 132], n: [44, 126], p: [86, 100], k: [118, 102], a: [120, 140], e: [56, 138], w: [72, 138] } },
+  plank:    { A: { h: [162, 98], n: [150, 104], p: [106, 112], k: [72, 124], a: [40, 138], e: [152, 136], w: [174, 136], f: [38, 142] },
+              B: { h: [162, 96], n: [150, 102], p: [106, 110], k: [72, 123], a: [40, 138], e: [152, 136], w: [174, 136], f: [38, 142] } },
+  hang:     { scene: "bar", A: { h: [100, 10], n: [100, 22], p: [100, 66], k: [100, 100], a: [100, 134], e: [93, 4], w: [97, -14], f: [112, 134] },
+              B: { h: [100, 10], n: [100, 22], p: [100, 66], k: [130, 78], a: [116, 106], e: [93, 4], w: [97, -14], f: [128, 106] } },
+  deadbug:  { A: { h: [30, 134], n: [44, 134], p: [90, 134], k: [90, 110], a: [120, 110], e: [44, 112], w: [44, 90] },
+              B: { h: [30, 134], n: [44, 134], p: [90, 134], k: [104, 126], a: [138, 134], e: [34, 116], w: [20, 130] } }
+};
+
+/* ---- machine and extra templates ---- */
+const SEATP = { h: [78, 50], n: [76, 62], p: [80, 108], k: [112, 104], a: [114, 142] };
+const FSEAT = { h: [100, 26], n: [100, 40], p: [100, 86], k: [96, 104], a: [96, 140], k2: [104, 104], a2: [104, 140], f: [86, 140], f2: [114, 140], e: [88, 64], w: [86, 88], e2: [112, 64], w2: [114, 88] };
+Object.assign(TPL, {
+  seatpress: { scene: "machseat", A: { ...SEATP, e: [60, 74], w: [82, 66] }, B: { ...SEATP, e: [102, 64], w: [128, 66] } },
+  incpress:  { scene: "machseat", A: { ...SEATP, e: [62, 72], w: [84, 62] }, B: { ...SEATP, e: [100, 48], w: [122, 30] } },
+  pecdeck:   { scene: "machseat", A: { ...SEATP, e: [70, 62], w: [78, 40] }, B: { ...SEATP, e: [96, 64], w: [100, 42] } },
+  revpec:    { scene: "machseat", A: { ...SEATP, e: [98, 62], w: [122, 60] }, B: { ...SEATP, e: [80, 62], w: [96, 60] } },
+  machrow:   { scene: "machrow", A: { ...SEATP, e: [96, 70], w: [122, 70] }, B: { ...SEATP, e: [62, 76], w: [90, 70] } },
+  seatohp:   { scene: "machseat", A: { ...SEATP, e: [92, 64], w: [90, 42] }, B: { ...SEATP, e: [82, 40], w: [84, 16] } },
+  seattri:   { scene: "machseat", A: { ...SEATP, e: [96, 70], w: [92, 48] }, B: { ...SEATP, e: [96, 76], w: [112, 98] } },
+  preacher:  { scene: "machpreacher", A: { ...SEATP, e: [100, 76], w: [116, 98] }, B: { ...SEATP, e: [100, 76], w: [102, 50] } },
+  abmach:    { scene: "machseat", A: { h: [74, 50], n: [74, 62], p: [80, 108], k: [112, 104], a: [114, 142], e: [84, 78], w: [100, 70] },
+               B: { h: [102, 72], n: [92, 80], p: [80, 108], k: [112, 104], a: [114, 142], e: [102, 94], w: [112, 86] } },
+  backext:   { scene: "machseat", A: { h: [114, 72], n: [104, 80], p: [80, 108], k: [112, 104], a: [114, 142] },
+               B: { h: [70, 52], n: [72, 64], p: [80, 108], k: [112, 104], a: [114, 142] } },
+  seatcurl:  { scene: "ext", A: { h: [70, 44], n: [68, 56], p: [80, 100], k: [110, 98], a: [146, 100], e: [78, 80], w: [90, 98] },
+               B: { h: [70, 44], n: [68, 56], p: [80, 100], k: [110, 98], a: [108, 134], e: [78, 80], w: [90, 98] } },
+  seatcalf:  { scene: "seatcalf", A: { h: [68, 46], n: [66, 58], p: [70, 104], k: [104, 94], a: [110, 134], f: [124, 140] },
+               B: { h: [68, 46], n: [66, 58], p: [70, 104], k: [104, 94], a: [110, 124], f: [124, 140] } },
+  abduct:    { front: true, scene: "fseat", A: { ...FSEAT }, B: { ...FSEAT, k: [78, 102], a: [76, 138], k2: [122, 102], a2: [124, 138], f: [66, 138], f2: [134, 138] } },
+  glutekick: { scene: "glute", A: { h: [126, 42], n: [118, 52], p: [98, 88], k: [100, 116], a: [100, 142], k2: [114, 108], a2: [106, 128], e: [130, 70], w: [132, 94] },
+               B: { h: [126, 42], n: [118, 52], p: [98, 88], k: [100, 116], a: [100, 142], k2: [78, 104], a2: [58, 126], f2: [50, 130], e: [130, 70], w: [132, 94] } },
+  dip:       { scene: "dipbar", A: { h: [100, 38], n: [100, 52], p: [104, 98], k: [100, 120], a: [86, 134], f: [78, 136], e: [100, 66], w: [100, 80] },
+               B: { h: [102, 60], n: [102, 74], p: [106, 116], k: [102, 134], a: [90, 142], f: [80, 142], e: [88, 78], w: [100, 80] } },
+  chinup:    { scene: "bar", A: { h: [100, 10], n: [100, 22], p: [100, 66], k: [104, 96], a: [88, 106], e: [94, 4], w: [97, -14] },
+               B: { h: [100, -8], n: [100, 6], p: [100, 50], k: [104, 80], a: [88, 90], e: [88, 10], w: [97, -14] } },
+  deadlift:  { A: { h: [128, 62], n: [116, 68], p: [74, 94], k: [104, 112], a: [94, 142], e: [118, 94], w: [116, 122] },
+               B: { h: [100, 16], n: [100, 28], p: [96, 72], k: [98, 106], a: [94, 142], e: [102, 52], w: [104, 76] } },
+  straightarm: { A: { ...STAND, e: [112, 20], w: [124, 8] }, B: { ...STAND, e: [102, 52], w: [104, 76] } },
+  frontraise:  { A: { ...STAND, e: [102, 52], w: [104, 76] }, B: { ...STAND, e: [124, 30], w: [148, 30] } },
+  upright:     { A: { ...STAND, e: [102, 52], w: [104, 76] }, B: { ...STAND, e: [116, 36], w: [108, 44] } },
+  hack:        { A: { h: [82, 18], n: [84, 30], p: [90, 74], k: [96, 108], a: [90, 142] },
+                 B: { h: [64, 62], n: [70, 74], p: [84, 114], k: [118, 112], a: [90, 142] } },
+  crunch:      { A: { h: [30, 134], n: [44, 134], p: [90, 134], k: [116, 110], a: [124, 140] },
+                 B: { h: [66, 112], n: [56, 122], p: [90, 134], k: [116, 110], a: [124, 140] } },
+  skull:       { scene: "bench", A: { ...LYING, e: [50, 78], w: [34, 86] }, B: { ...LYING, e: [50, 78], w: [50, 54] } }
+});
+TPL.smithbench = { ...TPL.bench, scene: "benchsmith" };
+TPL.smithsquat = { ...TPL.squat, scene: "smith" };
+TPL.smithohp = { ...TPL.seatohp, scene: "smithohp" };
+TPL.adduct = { front: true, scene: "fseat", A: TPL.abduct.B, B: TPL.abduct.A };
+
+/* name: [template, held items, muscles, tips separated by |]
+   held item = type:joint or cable:joint:x,y */
+const HOW = {
+  "Barbell Bench Press": ["bench", ["plate:w"], "Chest, front shoulders, triceps", "Lie flat with feet planted and shoulder blades pulled back and down.|Lower the bar to mid-chest, elbows about 45 degrees from your body.|Press up until your arms are straight. Use a spotter or safety arms on heavy sets."],
+  "Dumbbell Bench Press": ["bench", ["db:w"], "Chest, front shoulders, triceps", "Lie flat with the dumbbells over your chest, palms facing your feet.|Lower slowly until your elbows are just below the bench.|Press up and slightly in without banging the weights together."],
+  "Incline Dumbbell Press": ["bench", ["db:w"], "Upper chest, shoulders, triceps", "Set the bench to about 30 degrees with your back flat on the pad.|Lower the dumbbells to upper chest level with control.|Press up until your arms are straight and keep your shoulders away from your ears."],
+  "Cable Fly": ["fly", ["db:w", "db:w2"], "Chest", "Stand tall with a slight elbow bend that stays fixed.|Bring your hands together in front of your chest in a wide hugging arc.|Squeeze for a second, then open slowly until you feel a stretch."],
+  "Dumbbell Fly": ["flybench", ["db:w"], "Chest", "Lie flat with the dumbbells straight above your chest, elbows slightly bent.|Open your arms in a wide arc until you feel a chest stretch.|Bring them back up along the same arc. Keep the weight light."],
+  "Push-Up": ["pushup", [], "Chest, shoulders, triceps, core", "Hands under your shoulders, body in one straight line from head to heels.|Lower your chest toward the floor with elbows about 45 degrees out.|Push back up. Too hard? Do them on your knees or with your hands on a bench."],
+  "Lat Pulldown": ["pulldown", ["cable:w:100,-24", "db:w"], "Lats, upper back, biceps", "Sit tall with your thighs under the pad, grip just wider than your shoulders.|Pull the bar to your upper chest, driving your elbows down and back.|Let the bar rise slowly until your arms are straight. Do not swing."],
+  "Barbell Row": ["row", ["plate:w"], "Back, rear shoulders, biceps", "Hinge forward with a flat back and soft knees, bar hanging below your shoulders.|Pull the bar to your lower ribs and squeeze your shoulder blades.|Lower it slowly and keep your torso still."],
+  "Seated Cable Row": ["cablerow", ["cable:w:196,76", "db:w"], "Mid back, lats, biceps", "Sit tall with a slight knee bend and the handle at arm length.|Pull the handle to your belly with elbows close to your sides.|Squeeze your shoulder blades together, then return slowly. Do not rock your back."],
+  "Face Pull": ["facepull", ["cable:w:196,30", "db:w"], "Rear shoulders, upper back", "Set the cable at face height and hold the rope with palms facing in.|Pull the rope toward your face with elbows high and wide.|Squeeze your rear shoulders, then return slowly. Keep it light."],
+  "Overhead Press": ["ohp", ["plate:w"], "Shoulders, triceps", "Stand tall with the bar at collarbone height, core tight, glutes squeezed.|Press straight up, moving your head slightly back and then through.|Lock out overhead, then lower to your collarbones. Do not arch your lower back."],
+  "Dumbbell Shoulder Press": ["ohp", ["db:w"], "Shoulders, triceps", "Sit or stand tall with the dumbbells at shoulder height, palms forward.|Press up until your arms are almost straight over your shoulders.|Lower slowly to ear level. Keep your ribs down and your back straight."],
+  "Lateral Raise": ["lateral", ["db:w", "db:w2"], "Side shoulders", "Stand tall with a soft elbow bend, dumbbells at your sides.|Raise your arms out to the sides until they reach shoulder height.|Lower slowly. Use light weights and do not shrug or swing."],
+  "Rear Delt Fly": ["lateral", ["db:w", "db:w2"], "Rear shoulders, upper back", "Hinge forward with a flat back, dumbbells hanging below you.|Lift your arms out to the sides until they are level with your back.|Lower slowly. Use light weights and lead with your elbows."],
+  "Back Squat": ["squat", ["plate:n"], "Quads, glutes, hamstrings", "Bar rests on your upper back, feet shoulder width, toes slightly out.|Sit down and back with knees tracking over your toes and chest up.|Go as deep as you can with a flat back, then drive up through your whole foot."],
+  "Goblet Squat": ["squat", ["db:w"], "Quads, glutes", "Hold one dumbbell against your chest with both hands.|Sit down between your knees with your chest tall and heels flat.|Stand back up by pushing the floor away."],
+  "Leg Press": ["legpress", [], "Quads, glutes", "Feet shoulder width in the middle of the platform, back flat on the pad.|Lower the platform until your knees reach about 90 degrees.|Press up without locking your knees. Keep your hips on the seat."],
+  "Leg Extension": ["legext", [], "Quads", "Adjust the seat so your knees line up with the machine pivot.|Straighten your legs fully and squeeze your thighs at the top.|Lower slowly. Do not swing the weight up."],
+  "Romanian Deadlift": ["hinge", ["plate:w"], "Hamstrings, glutes, lower back", "Stand tall holding the bar at your thighs with knees slightly bent.|Push your hips back and slide the bar down your legs with a flat back.|Stop at a hamstring stretch, then squeeze your glutes to stand."],
+  "Dumbbell Romanian Deadlift": ["hinge", ["db:w"], "Hamstrings, glutes, lower back", "Stand tall holding the dumbbells at your thighs with knees slightly bent.|Push your hips back and slide the weights down your legs with a flat back.|Stop at a hamstring stretch, then squeeze your glutes to stand."],
+  "Leg Curl": ["legcurl", [], "Hamstrings", "Lie face down with the pad just above your heels.|Curl your heels toward your glutes without lifting your hips.|Lower slowly to a straight leg."],
+  "Standing Calf Raise": ["calf", [], "Calves", "Stand with the balls of your feet on a step or platform.|Rise as high as you can onto your toes and pause.|Lower slowly until you feel a calf stretch."],
+  "Bulgarian Split Squat": ["lunge", ["db:w"], "Quads, glutes", "Rear foot on a bench behind you, front foot a big step ahead.|Lower straight down until your front thigh is about level with the floor.|Drive up through your front heel. Hold dumbbells at your sides."],
+  "Walking Lunge": ["lunge", ["db:w"], "Quads, glutes, hamstrings", "Stand tall holding dumbbells at your sides.|Step forward and lower until both knees are about 90 degrees.|Push through your front foot to step into the next lunge."],
+  "Dumbbell Glute Bridge": ["bridge", ["db:p"], "Glutes, hamstrings", "Lie on your back with knees bent, feet flat, a dumbbell on your hips.|Drive through your heels and lift your hips until your body is a straight line.|Squeeze your glutes at the top, then lower slowly."],
+  "Barbell Curl": ["curl", ["plate:w"], "Biceps", "Stand tall with elbows pinned to your sides, palms forward.|Curl the bar toward your shoulders without swinging.|Lower slowly all the way down."],
+  "Hammer Curl": ["curl", ["db:w"], "Biceps, forearms", "Stand tall with dumbbells at your sides, palms facing each other.|Curl up keeping your palms facing in the whole time.|Lower slowly and keep your elbows by your sides."],
+  "Dumbbell Curl": ["curl", ["db:w"], "Biceps", "Stand tall with dumbbells at your sides, palms forward.|Curl up toward your shoulders with your elbows staying still.|Lower under control and do not lean back."],
+  "Triceps Pushdown": ["pushdown", ["cable:w:124,-24", "db:w"], "Triceps", "Stand close to the cable with elbows tucked at your sides.|Push the handle down until your arms are fully straight.|Let it rise slowly until your forearms are about level. Only your forearms move."],
+  "Overhead Triceps Extension": ["triext", ["db:w"], "Triceps", "Hold one weight overhead with both hands, elbows pointing forward.|Lower it behind your head by bending only your elbows.|Press back up until your arms are straight."],
+  "Overhead Dumbbell Extension": ["triext", ["db:w"], "Triceps", "Hold one dumbbell overhead with both hands, elbows pointing forward.|Lower it behind your head by bending only your elbows.|Press back up until your arms are straight."],
+  "Dumbbell Kickback": ["kickback", ["db:w"], "Triceps", "Hinge forward with your upper arm tight against your torso, elbow bent 90 degrees.|Straighten your arm backward until it is fully straight.|Return slowly. Only the forearm moves, so use light weight."],
+  "One-Arm Dumbbell Row": ["row", ["db:w"], "Lats, mid back, biceps", "Support one hand and one knee on a bench with a flat back.|Pull the dumbbell toward your hip with your elbow close to your body.|Lower until your arm is straight. Do not twist your torso."],
+  "Bent-Over Dumbbell Row": ["row", ["db:w"], "Back, rear shoulders, biceps", "Hinge forward with a flat back, dumbbells hanging below your shoulders.|Pull both dumbbells to your lower ribs and squeeze your back.|Lower slowly and keep your torso still."],
+  "Dumbbell Pullover": ["pullover", ["db:w"], "Lats, chest", "Lie across a bench holding one dumbbell above your chest.|Lower it in an arc behind your head with your arms nearly straight.|Pull it back over your chest, feeling your lats and chest work."],
+  "Dumbbell Shrug": ["shrug", ["db:w", "db:w2"], "Upper traps", "Stand tall holding dumbbells at your sides.|Lift your shoulders straight up toward your ears and hold for a second.|Lower slowly. Do not roll your shoulders."],
+  "Dead Bug": ["deadbug", [], "Core", "Lie on your back with arms up, knees bent 90 degrees, lower back pressed down.|Slowly reach one arm back and the opposite leg out.|Return and switch sides. Go slowly and keep your back flat."],
+  "Plank": ["plank", [], "Core, shoulders", "Elbows under your shoulders, body in one straight line from head to heels.|Squeeze your glutes and abs so your hips do not sag.|Hold for the time shown and breathe steadily."],
+  "Hanging Knee Raise": ["hang", [], "Abs, hip flexors", "Hang from a bar with a firm grip and shoulders pulled down.|Lift your knees toward your chest by curling your pelvis up.|Lower slowly without swinging."]
+};
+
+Object.assign(HOW, {
+  /* chest */
+  "Chest Press Machine": ["seatpress", [], "Chest, front shoulders, triceps", "Adjust the seat so the handles line up with the middle of your chest.|Press forward until your arms are almost straight, keeping your back on the pad.|Return slowly until you feel a light chest stretch. Do not let the weights slam."],
+  "Vertical Chest Press Machine": ["seatpress", [], "Chest, front shoulders, triceps", "Set the seat so the handles are at mid-chest height with your back flat on the pad.|Press forward until your arms are almost straight.|Return slowly and keep your shoulders down, away from your ears."],
+  "Incline Chest Press Machine": ["incpress", [], "Upper chest, front shoulders, triceps", "Set the seat so the handles start near your upper chest.|Press up and forward until your arms are almost straight.|Lower slowly and keep your shoulder blades pinned back."],
+  "Pec Deck": ["pecdeck", [], "Chest", "Adjust the seat so your elbows are at chest height and your back is on the pad.|Bring the pads together in front of you in a hugging arc.|Pause, then open slowly until you feel a comfortable chest stretch."],
+  "Cable Crossover": ["fly", ["db:w", "db:w2"], "Chest", "Set the pulleys high and step forward with one foot, chest tall.|Sweep your hands down and together in front of your hips with soft elbows.|Return slowly until you feel a stretch across your chest."],
+  "Smith Machine Bench Press": ["smithbench", ["plate:w"], "Chest, front shoulders, triceps", "Set the bench so the bar lowers to mid-chest, then unhook the bar.|Lower with control, elbows about 45 degrees from your body.|Press up until your arms are straight, then hook the bar back on the rack."],
+  "Smith Machine Incline Press": ["smithbench", ["plate:w"], "Upper chest, front shoulders, triceps", "Set the bench to about 30 degrees and unhook the bar.|Lower to your upper chest with control.|Press up until your arms are straight, then re-hook the bar."],
+  "Incline Barbell Bench Press": ["bench", ["plate:w"], "Upper chest, shoulders, triceps", "Set the bench to about 30 degrees with feet planted and back flat.|Lower the bar to your upper chest with control.|Press up until your arms are straight. Use a spotter for heavy sets."],
+  "Decline Bench Press": ["bench", ["plate:w"], "Lower chest, triceps", "Lock your legs in the decline bench and unrack the bar with a spotter.|Lower the bar to your lower chest under control.|Press up until your arms are straight. Keep the weight moderate."],
+  "Close-Grip Bench Press": ["bench", ["plate:w"], "Triceps, chest", "Lie flat and grip the bar just inside shoulder width.|Lower to your lower chest with elbows close to your sides.|Press up until your arms are straight."],
+  "Chest Dip": ["dip", [], "Chest, triceps, front shoulders", "Grip the bars, lift yourself with straight arms, and lean slightly forward.|Lower until your upper arms are about level with the floor.|Press back up. Too hard? Use the assisted dip machine first."],
+  "Assisted Dip Machine": ["dip", [], "Chest, triceps", "Pick a weight on the stack. The heavier it is, the more help you get.|Kneel on the pad, grip the bars, and lower until your upper arms are level.|Press up smoothly. Lower the assist weight as you get stronger."],
+  /* back */
+  "Machine Lat Pulldown": ["pulldown", ["cable:w:100,-24", "db:w"], "Lats, upper back, biceps", "Sit with your thighs under the pad and grab the handles.|Pull down to your upper chest, driving your elbows toward your sides.|Let the handles rise slowly until your arms are straight."],
+  "Vertical Row Machine": ["machrow", [], "Mid back, lats, biceps", "Set the seat so your chest rests on the pad and the handles are at arm length.|Pull the handles back and squeeze your shoulder blades together.|Return slowly without letting your shoulders roll forward."],
+  "Seated Row Machine": ["machrow", [], "Mid back, lats, biceps", "Sit tall with your chest against the pad and arms straight.|Pull the handles to the sides of your ribs with elbows close.|Squeeze your back, then release slowly."],
+  "Chest-Supported Row": ["machrow", [], "Upper back, lats, rear shoulders", "Lean with your chest on the pad so your back cannot cheat.|Pull the handles toward your hips and squeeze your shoulder blades.|Lower slowly until your arms are straight."],
+  "Long Pull Row": ["cablerow", ["cable:w:196,76", "db:w"], "Lats, mid back, biceps", "Sit tall with your feet on the plate and a slight knee bend.|Pull the handle to your belly with elbows close to your sides.|Return slowly with your back tall. Do not swing your torso."],
+  "T-Bar Row": ["row", ["plate:w"], "Back, rear shoulders, biceps", "Straddle the bar, hinge forward with a flat back, and grab the handle.|Pull the weight toward your chest and squeeze your shoulder blades.|Lower slowly and keep your torso still."],
+  "Straight-Arm Pulldown": ["straightarm", ["cable:w:126,-24", "db:w"], "Lats", "Stand facing the cable with your arms straight out in front.|Sweep the bar down to your thighs with your arms almost straight.|Return slowly until you feel a stretch in your lats."],
+  "Pull-Up": ["chinup", [], "Lats, upper back, biceps", "Grip the bar slightly wider than your shoulders with arms fully straight.|Pull your chest toward the bar by driving your elbows down.|Lower slowly to straight arms. Use the assist machine until you can do it."],
+  "Chin-Up": ["chinup", [], "Lats, biceps", "Grip the bar with palms facing you at shoulder width.|Pull until your chin passes the bar and squeeze your back.|Lower slowly to straight arms."],
+  "Assisted Chin-Up Machine": ["chinup", [], "Lats, upper back, biceps", "Pick the assist weight. The heavier it is, the more help you get.|Kneel on the pad, grip the handles, and pull your chin over the bar.|Lower slowly to straight arms. Lower the assist weight as you get stronger."],
+  "Deadlift": ["deadlift", ["plate:w"], "Hamstrings, glutes, back", "Stand with the bar over your mid-foot, hinge down, and grip just outside your legs.|Brace your core, keep your back flat, and push the floor away as you stand.|Lock your hips at the top, then lower the bar by hinging back with control."],
+  "Back Extension": ["backext", [], "Lower back, glutes, hamstrings", "Set the pad just below your hips and cross your arms over your chest.|Lower your torso with a flat back until you feel a hamstring stretch.|Raise until your body is in a straight line. Do not arch past that."],
+  "Low Back Extension Machine": ["backext", [], "Lower back, glutes, hamstrings", "Adjust the seat so the pad sits against your upper back.|Push back slowly until your torso is upright with no hard arch.|Return forward with control. Use light weight for your lower back."],
+  "Pullover Machine": ["pulldown", [], "Lats, chest", "Adjust the seat so your shoulders line up with the machine pivot.|Push the bar down in an arc to your hips with arms nearly straight.|Let it return slowly until you feel a stretch in your lats."],
+  "Barbell Shrug": ["shrug", ["plate:w"], "Upper traps", "Hold the bar at your thighs with straight arms.|Lift your shoulders straight up toward your ears and hold for a second.|Lower slowly. Do not roll your shoulders."],
+  /* shoulders */
+  "Shoulder Press Machine": ["seatohp", [], "Shoulders, triceps", "Set the seat so the handles start at shoulder height with your back on the pad.|Press up until your arms are almost straight.|Lower slowly to shoulder height and keep your ribs down."],
+  "Smith Machine Shoulder Press": ["smithohp", ["plate:w"], "Shoulders, triceps", "Set an upright bench and the bar at chin height, then unhook it.|Press straight up until your arms are almost straight.|Lower to chin height with control, then re-hook the bar."],
+  "Arnold Press": ["ohp", ["db:w"], "Shoulders, triceps", "Start with the dumbbells in front of your chest, palms facing you.|Rotate your palms forward as you press overhead.|Reverse the movement slowly on the way down."],
+  "Front Raise": ["frontraise", ["db:w"], "Front shoulders", "Stand tall holding dumbbells in front of your thighs.|Raise your arms forward to shoulder height with a soft elbow bend.|Lower slowly. Do not swing or lean back."],
+  "Cable Lateral Raise": ["lateral", ["db:w", "db:w2"], "Side shoulders", "Stand sideways to the cable with the handle in your far hand.|Raise your arm out to the side until it reaches shoulder height.|Lower slowly. Keep the weight light and your body still."],
+  "Reverse Pec Deck": ["revpec", [], "Rear shoulders, upper back", "Face the pad and set the handles so your arms are level with your shoulders.|Open your arms out and back, squeezing your rear shoulders.|Return slowly. Use light weight and do not shrug."],
+  "Upright Row": ["upright", ["plate:w"], "Shoulders, upper traps", "Hold the bar in front of your thighs with a grip just inside shoulder width.|Pull it up toward your chest, leading with your elbows.|Lower slowly. Stop at chest height to protect your shoulders."],
+  /* legs */
+  "Hack Squat": ["hack", [], "Quads, glutes", "Stand on the platform with your back on the pad and feet shoulder width.|Release the safety and lower until your knees are about 90 degrees.|Press up through your whole foot without locking your knees."],
+  "Smith Machine Squat": ["smithsquat", ["plate:n"], "Quads, glutes", "Set the bar on your upper back with your feet slightly in front of it.|Sit down and back until your thighs are about parallel to the floor.|Stand up through your whole foot, then re-rack the bar."],
+  "Front Squat": ["squat", ["plate:w"], "Quads, glutes", "Rest the bar on your front shoulders with elbows high.|Sit straight down with your chest tall and knees tracking over your toes.|Stand up by driving through your whole foot."],
+  "Seated Leg Curl": ["seatcurl", [], "Hamstrings", "Adjust the pad so it rests just above your heels and your knees line up with the pivot.|Curl your heels down and back as far as you comfortably can.|Return slowly. Do not lift your hips off the seat."],
+  "Hip Abduction Machine": ["abduct", [], "Glutes, outer thighs", "Sit tall with your back against the pad and the pads on the outside of your knees.|Push your knees out as far as is comfortable.|Return slowly. Do not let the plates slam."],
+  "Hip Adduction Machine": ["adduct", [], "Inner thighs", "Sit tall with your back on the pad and the pads on the inside of your knees.|Squeeze your knees together smoothly.|Open slowly to a comfortable stretch. Do not let the plates slam."],
+  "Glute Isolator Machine": ["glutekick", [], "Glutes, hamstrings", "Lean on the chest pad and put one foot on the platform.|Push the platform back and up by squeezing your glute.|Return slowly without arching your lower back. Do both sides."],
+  "Cable Glute Kickback": ["glutekick", [], "Glutes", "Clip the ankle strap on and hold the machine for balance.|Kick your leg straight back and squeeze your glute at the top.|Return slowly. Keep your torso still and do both sides."],
+  "Barbell Hip Thrust": ["bridge", ["plate:p"], "Glutes, hamstrings", "Rest your upper back on a bench with the bar across your hips.|Drive through your heels until your body is a straight line.|Squeeze your glutes at the top, then lower with control."],
+  "Seated Calf Raise": ["seatcalf", [], "Calves", "Sit with the pad on your knees and the balls of your feet on the platform.|Press up as high as you can onto your toes and pause.|Lower slowly until you feel a calf stretch."],
+  "Reverse Lunge": ["lunge", ["db:w"], "Quads, glutes", "Stand tall holding dumbbells at your sides.|Step back and lower until both knees are about 90 degrees.|Push through your front foot to stand back up."],
+  "Stiff-Leg Deadlift": ["hinge", ["plate:w"], "Hamstrings, glutes, lower back", "Stand tall holding the bar at your thighs with legs almost straight.|Push your hips back and lower the bar along your legs with a flat back.|Stop at a hamstring stretch, then stand by squeezing your glutes."],
+  "Sumo Deadlift": ["deadlift", ["plate:w"], "Glutes, quads, hamstrings", "Take a wide stance with toes out and grip the bar between your legs.|Push your knees out, keep your chest up, and stand by driving the floor away.|Lock your hips, then lower the bar with control."],
+  "Good Morning": ["hinge", ["plate:n"], "Hamstrings, glutes, lower back", "Rest the bar on your upper back with knees slightly bent.|Push your hips back and lower your torso with a flat back.|Stand by squeezing your glutes. Use light weight."],
+  /* arms */
+  "Seated Triceps Extension Machine": ["seattri", [], "Triceps", "Adjust the seat so your elbows line up with the pivot and your upper arms rest on the pad.|Push the handles down until your arms are straight.|Return slowly. Only your forearms move."],
+  "Seated Dip Machine": ["seattri", [], "Triceps, chest", "Adjust the seat so the handles are at lower chest height.|Press the handles down until your arms are straight with shoulders down.|Return slowly until your elbows are about 90 degrees."],
+  "Cambered Curl (Preacher Machine)": ["preacher", [], "Biceps", "Adjust the seat so your upper arms rest flat on the angled pad.|Curl the handles up toward your shoulders.|Lower slowly until your arms are almost straight. Do not let the weight drop."],
+  "Preacher Curl": ["preacher", ["plate:w"], "Biceps", "Rest your upper arms flat on the angled pad.|Curl the bar toward your shoulders without lifting your elbows.|Lower slowly until your arms are almost straight."],
+  "EZ-Bar Curl": ["curl", ["plate:w"], "Biceps", "Stand tall holding the EZ bar on the angled grips with elbows by your sides.|Curl up without swinging your body.|Lower slowly all the way down."],
+  "Cable Curl": ["curl", ["cable:w:100,146", "db:w"], "Biceps", "Stand facing the low pulley with your elbows at your sides.|Curl the handle toward your shoulders.|Lower slowly and keep your elbows still."],
+  "Incline Dumbbell Curl": ["curl", ["db:w"], "Biceps", "Sit back on an incline bench with your arms hanging straight down.|Curl the dumbbells up without moving your elbows forward.|Lower slowly to a full stretch."],
+  "Skull Crusher": ["skull", ["plate:w"], "Triceps", "Lie flat holding the bar over your chest with arms straight.|Lower it toward your forehead by bending only your elbows.|Press back up to straight arms. Use light weight."],
+  "Rope Triceps Pushdown": ["pushdown", ["cable:w:124,-24", "db:w"], "Triceps", "Hold the rope at chest height with your elbows at your sides.|Push down and spread the rope apart at the bottom.|Return slowly until your forearms are about level."],
+  /* core */
+  "Ab Crunch Machine": ["abmach", [], "Abs", "Adjust the seat so the pads rest on your chest or shoulders.|Curl your torso forward by squeezing your abs.|Return slowly. Do not pull with your arms."],
+  "Cable Crunch": ["abmach", [], "Abs", "Kneel facing the cable with the rope beside your head.|Curl your ribs toward your hips by squeezing your abs.|Return slowly. Do not sit back on your heels."],
+  "Crunch": ["crunch", [], "Abs", "Lie on your back with knees bent and hands by your ears or across your chest.|Lift your shoulders off the floor by squeezing your abs.|Lower slowly. Do not pull on your neck."],
+  "Hanging Leg Raise": ["hang", [], "Abs, hip flexors", "Hang from a bar with a firm grip and shoulders pulled down.|Raise your legs as high as you can with control.|Lower slowly without swinging."]
+});
+
+Object.assign(HOW, {
+  "Machine Bicep Curl": [null, [], "Biceps", "Adjust the seat to the appropriate height and make your weight selection. Place your upper arms against the pads and grasp the handles. This will be your starting position.|Perform the movement by flexing the elbow, pulling your lower arm towards your upper arm.|Pause at the top of the movement, and then slowly return the weight to the starting position.|Avoid returning the weight all the way to the stops until the set is complete to keep tension on the muscles being worked."],
+  "Leverage Decline Chest Press": [null, [], "Chest, Shoulders, Triceps", "Load an appropriate weight onto the pins and adjust the seat for your height.|Press the handles forward by extending through the elbow.|After a brief pause at the top, return the weight just above the start position, keeping tension on the muscles by not returning the weight to the stops until the set is complete."],
+  "Lying Machine Squat": [null, [], "Quads, Calves, Glutes", "Adjust the leg machine to a height that will allow you to get inside it with your knees bent and the thighs slightly below parallel.|Once you select the weight, position yourself inside the machine face up with the knees bent and thighs slightly below parallel to the platform.|Place your hands by the handles and position your feet slightly pointing out at a shoulder width position. This will be your starting position.|While pressing with the balls of the feet as you breathe out, make your whole body erect as you squeeze the quads.|Slowly squat down as you inhale but instead of going all the way down to the starting position, just stop once your thighs are parallel to the platform. The angle between your hamstrings and calves should be a 90-degree angle."],
+  "Leverage Shrug": [null, [], "Traps, Forearms", "Load the pins to an appropriate weight. Position yourself directly between the handles.|Grasp the top handles with a comfortable grip, and then lower your hips as you take a breath. Look forward with your head and keep your chest up.|Drive through the floor with your heels, extending your hips and knees as you rise to a standing position. Keep your arms straight throughout the movement, finishing with your shoulders back. This will be your starting position.|Raise the weight by shrugging the shoulders towards your ears, moving straight up and down.|Pause at the top of the motion, and then return the weight to the starting position."],
+  "Calf Press": [null, [], "Calves", "Adjust the seat so that your legs are only slightly bent in the start position. The balls of your feet should be firmly on the platform.|Select an appropriate weight, and grasp the handles. This will be your starting position.|Straighten the legs by extending the knees, just barely lifting the weight from the stack.|After a brief pause, reverse the motion and repeat."],
+  "Calf Press On The Leg Press Machine": [null, [], "Calves", "Using a leg press machine, sit down on the machine and place your legs on the platform directly in front of you at a medium (shoulder width) foot stance.|Lower the safety bars holding the weighted platform in place and press the platform all the way up until your legs are fully extended in front of you without locking your knees.|Press on the platform by raising your heels as you breathe out by extending your ankles as high as possible and flexing your calf.|Go back slowly to the starting position as you breathe in by lowering your heels as you bend the ankles until calves are stretched.|Repeat for the recommended amount of repetitions."],
+  "Leverage Deadlift": [null, [], "Quads, Glutes, Hamstrings", "Load the pins to an appropriate weight.|Return the weight to the starting position."],
+  "Reverse Hyperextension": [null, [], "Hamstrings, Calves, Glutes", "Place your feet between the pads after loading an appropriate weight. Lay on the top pad, allowing your hips to hang off the back, while grasping the handles to hold your position.|To begin the movement, flex the hips, pulling the legs forward.|Reverse the motion by extending the hips, kicking the leg back. It is very important not to over-extend the hip on this movement, stopping short of your full range of motion.|Return by again flexing the hip, pulling the carriage forward as far as you can.|Repeat for the desired number of repetitions."],
+  "Glute Ham Raise": [null, [], "Hamstrings, Calves, Glutes", "Begin by adjusting the equipment to fit your body. Place your feet against the footplate in between the rollers as you lie facedown. Your knees should be just behind the pad.|Start from the bottom of the movement. Keep your back arched as you begin the movement by flexing the knees. Drive your toes into the foot plate as you do so. Keep your upper body straight, and continue until your body is upright.|Return to the starting position, keeping your descent under control."],
+  "Standing Leg Curl": [null, [], "Hamstrings", "Keeping the torso bent forward, ensure your leg is fully stretched and grab the side handles of the machine. Position your toes straight. This will be your starting position.|As you exhale, curl your right leg up as far as possible without lifting the upper leg from the pad. Once you hit the fully contracted position, hold it for a second.|As you inhale, bring the legs back to the initial position. Repeat for the recommended amount of repetitions.|Perform the same exercise now for the left leg."],
+  "Narrow Stance Leg Press": [null, [], "Quads, Calves, Glutes", "Using a leg press machine, sit down on the machine and place your legs on the platform directly in front of you at a less-than-shoulder-width narrow stance with the toes slightly pointed out.|Lower the safety bars holding the weighted platform in place and press the platform all the way up until your legs are fully extended in front of you.|As you inhale, slowly lower the platform until your upper and lower legs make a 90-degree angle.|Pushing mainly with the heels of your feet and using the quadriceps go back to the starting position as you exhale.|Repeat for the recommended amount of repetitions and ensure to lock the safety pins properly once you are done. You do not want that platform falling on you fully loaded."],
+  "Narrow Stance Hack Squats": [null, [], "Quads, Calves, Glutes", "Place the back of your torso against the back pad of the machine and hook your shoulders under the shoulder pads provided.|Position your legs in the platform using a less than shoulder width narrow stance with the toes slightly pointed out.|Place your arms on the side handles of the machine and disengage the safety bars (which on most designs is done by moving the side handles from a facing front position to a diagonal position).|Now straighten your legs without locking the knees. This will be your starting position.|Begin to slowly lower the unit by bending the knees as you maintain a straight posture with the head up (back on the pad at all times)."],
+  "Torso Rotation": [null, [], "Abs", "Stand upright holding an exercise ball with both hands. Extend your arms so the ball is straight out in front of you. This will be your starting position.|Rotate your torso to one side, keeping your eyes on the ball as you move. Now, rotate back to the opposite direction. Repeat for 10-20 repetitions."],
+  "Single-Leg Leg Extension": [null, [], "Quads", "Seat yourself in the machine and adjust it so that you are positioned properly.|Maintaining good posture, fully extend one leg, pausing at the top of the motion.|Return to the starting position without letting the weight stop, keeping tension on the muscle.|Repeat for the desired number of repetitions."],
+  "Cable Chest Press": [null, [], "Chest, Shoulders, Triceps", "Adjust the weight to an appropriate amount and be seated, grasping the handles.|Begin by extending through the elbow, pressing the handles together straight in front of you. Keep your shoulder blades retracted as you execute the movement.|After pausing at full extension, return to th starting position, keeping tension on the cables.|You can also execute this movement with your back off the pad, at an incline or decline, or alternate hands."],
+  "Standing Cable Chest Press": [null, [], "Chest, Shoulders, Triceps", "Position dual pulleys to chest height and select an appropriate weight. Stand a foot or two in front of the cables, holding one in each hand. You can stagger your stance for better stability.|Position the upper arm at a 90 degree angle with the shoulder blades together. This will be your starting position.|Keeping the rest of the body stationary, extend through the elbows to press the handles forward, drawing them together in front of you.|Pause at the top of the motion, and return to the starting position."],
+  "Incline Cable Chest Press": [null, [], "Chest, Shoulders, Triceps", "Adjust the weight to an appropriate amount and be seated, grasping the handles.|Begin by extending through the elbow, pressing the handles together straight in front of you. Keep your shoulder blades retracted as you execute the movement.|After pausing at full extension, return to the starting position, keeping tension on the cables."],
+  "Cable Shoulder Press": [null, [], "Shoulders, Triceps", "Move the cables to the bottom of the towers and select an appropriate weight.|Stand directly in between the uprights. Grasp the cables and hold them at shoulder height, palms facing forward. This will be your starting position.|Keeping your head and chest up, extend through the elbow to press the handles directly over head.|After pausing at the top, return to the starting position and repeat."],
+  "Cable Rear Delt Fly": [null, [], "Shoulders", "Adjust the pulleys to the appropriate height and adjust the weight. The pulleys should be above your head.|Grab the left pulley with your right hand and the right pulley with your left hand, crossing them in front of you. This will be your starting position.|Initiate the movement by moving your arms back and outward, keeping your arms straight as you execute the movement.|Pause at the end of the motion before returning the handles to the start position."],
+  "Cable Shrugs": [null, [], "Traps", "Grasp a cable bar attachment that is attached to a low pulley with a shoulder width or slightly wider overhand (palms facing down) grip.|Stand erect close to the pulley with your arms extended in front of you holding the bar. This will be your starting position.|Lift the bar by elevating the shoulders as high as possible as you exhale.|Lower the bar back to the original position.|Repeat for the recommended amount of repetitions."],
+  "Low Cable Crossover": [null, [], "Chest, Shoulders", "To move into the starting position, place the pulleys at the low position, select the resistance to be used and grasp a handle in each hand.|Step forward, gaining tension in the pulleys. Your palms should be facing forward, hands below the waist, and your arms straight. This will be your starting position.|With a slight bend in your arms, draw your hands upward and toward the midline of your body. Your hands should come together in front of your chest, palms facing up.|Return your arms back to the starting position after a brief pause."],
+  "Single-Arm Cable Crossover": [null, [], "Chest", "Begin by moving the pulleys to the high position, select the resistance to be used, and take a handle in each hand.|Step forward in front of both pulleys with your arms extended in front of you, bringing your hands together.|Keeping your left arm in place, allow your right arm to extend out to the side, maintaining a slight bend at the elbow. The right arm should be perpendicular to the body at approximately shoulder level.|Return your arm back to the starting position by pulling your hand back to the midline of the body.|Hold for a second at the starting position and repeat the movement on the opposite side. Continue alternating back and forth for the prescribed number of repetitions."],
+  "Underhand Cable Pulldowns": [null, [], "Lats, Biceps, Mid back", "Sit down on a pull-down machine with a wide bar attached to the top pulley. Adjust the knee pad of the machine to fit your height. These pads will prevent your body from being raised by the resistance attached to the bar.|Grab the pull-down bar with the palms facing your torso (a supinated grip). Make sure that the hands are placed closer than the shoulder width.|As you have both arms extended in front of you holding the bar at the chosen grip width, bring your torso back around 30 degrees or so while creating a curvature on your lower back and sticking your chest out.|As you breathe out, pull the bar down until it touches your upper chest by drawing the shoulders and the upper arms down and back.|After a second on the contracted position, while breathing in, slowly bring the bar back to the starting position when your arms are fully extended and the lats are fully stretched."],
+  "V-Bar Pulldown": [null, [], "Lats, Biceps, Mid back", "Sit down on a pull-down machine with a V-Bar attached to the top pulley.|Adjust the knee pad of the machine to fit your height. These pads will prevent your body from being raised by the resistance attached to the bar.|Grab the V-bar with the palms facing each other (a neutral grip). Stick your chest out and lean yourself back slightly (around 30-degrees) in order to better engage the lats. This will be your starting position.|Using your lats, pull the bar down as you squeeze your shoulder blades. Continue until your chest nearly touches the V-bar. Exhale as you execute this motion. Tip: Keep the torso stationary throughout the movement.|After a second hold on the contracted position, slowly bring the bar back to the starting position as you breathe in."],
+  "Close-Grip Front Lat Pulldown": [null, [], "Lats, Biceps, Mid back", "Sit down on a pull-down machine with a wide bar attached to the top pulley.|Grab the bar with the palms facing forward using the prescribed grip.|As you have both arms extended in front of you - while holding the bar at the chosen grip width - bring your torso back around 30 degrees or so while creating a curvature on your lower back and sticking your chest out.|As you breathe out, bring the bar down until it touches your upper chest by drawing the shoulders and the upper arms down and back.|After a second in the contracted position, while squeezing your shoulder blades together, slowly raise the bar back to the starting position when your arms are fully extended and the lats are fully stretched."],
+  "One Arm Lat Pulldown": [null, [], "Lats, Biceps, Mid back", "Select an appropriate weight and adjust the knee pad to help keep you down. Grasp the handle with a pronated grip. This will be your starting position.|Pull the handle down, squeezing your elbow to your side as you flex the elbow.|Pause at the bottom of the motion, and then slowly return the handle to the starting position.|For multiple repetitions, avoid completely returning the weight to keep tension on the muscles being worked."],
+  "Kneeling High Pulley Row": [null, [], "Lats, Biceps, Mid back", "Select the appropriate weight using a pulley that is above your head. Attach a rope to the cable and kneel a couple of feet away, holding the rope out in front of you with both arms extended. This will be your starting position.|Initiate the movement by flexing the elbows and fully retracting your shoulders, pulling the rope toward your upper chest with your elbows out.|After pausing briefly, slowly return to the starting position."],
+  "Upright Cable Row": [null, [], "Traps, Shoulders", "Grasp a straight bar cable attachment that is attached to a low pulley with a pronated (palms facing your thighs) grip that is slightly less than shoulder width.|Use your side shoulders to lift the cable bar as you exhale.|Lower the bar back down slowly to the starting position. Inhale as you perform this portion of the movement.|Repeat for the recommended amount of repetitions."],
+  "Triceps Pushdown - V-Bar Attachment": [null, [], "Triceps", "Attach a V-Bar to a high pulley and grab with an overhand grip (palms facing down) at shoulder width.|Standing upright with the torso straight and a very small inclination forward, bring the upper arms close to your body and perpendicular to the floor.|Using the triceps, bring the bar down until it touches the front of your thighs and the arms are fully extended perpendicular to the floor.|After a second hold at the contracted position, bring the V-Bar slowly up to the starting point. Breathe in as you perform this step.|Repeat for the recommended amount of repetitions."],
+  "Reverse Grip Triceps Pushdown": [null, [], "Triceps", "Start by setting a bar attachment (straight or e-z) on a high pulley machine.|Facing the bar attachment, grab it with the palms facing up (supinated grip) at shoulder width.|Slowly elevate the bar attachment up as you inhale so it is aligned with your chest. Only the forearms should move and the elbows/upper arms should be stationary by your side at all times.|Then begin to lower the cable bar back down to the original staring position while exhaling and contracting the triceps hard.|Repeat for the recommended amount of repetitions."],
+  "Cable Preacher Curl": [null, [], "Biceps, Forearms", "Place a preacher bench about 2 feet in front of a pulley machine.|Attach a straight bar to the low pulley.|Sit at the preacher bench with your elbow and upper arms firmly on top of the bench pad and have someone hand you the bar from the low pulley.|Grab the bar and fully extend your arms on top of the preacher bench pad. This will be your starting position.|Now start pilling the weight up towards your shoulders and squeeze the biceps hard at the top of the movement. Exhale as you perform this motion. Also, hold for a second at the top."],
+  "High Cable Curls": [null, [], "Biceps", "Stand between a couple of high pulleys and grab a handle in each arm. Position your upper arms in a way that they are parallel to the floor with the palms of your hands facing you. This will be your starting position.|Curl the handles towards you until they are next to your ears.|Slowly bring back the arms to the starting position.|Repeat for the recommended amount of repetitions."],
+  "Overhead Cable Curl": [null, [], "Biceps", "To begin, set a weight that is comfortable on each side of the pulley machine. Note: Make sure that the amount of weight selected is the same on each side.|Now adjust the height of the pulleys on each side and make sure that they are positioned at a height higher than that of your shoulders.|Stand in the middle of both sides and use an underhand grip (palms facing towards the ceiling) to grab each handle.|While exhaling, slowly squeeze the biceps on each side until your forearms and biceps touch.|While inhaling, move your forearms back to the starting position. Note: Your entire body is stationary during this exercise except for the forearms."],
+  "Lying Cable Curl": [null, [], "Biceps", "Grab a straight bar or E-Z bar attachment that is attached to the low pulley with both hands, using an underhand (palms facing up) shoulder-width grip.|Lie flat on your back on top of an exercise mat in front of the weight stack with your feet flat against the frame of the pulley machine and your legs straight.|With your arms extended and your elbows close to your body slightly bend your arms. This will be your starting position.|While keeping your upper arms stationary and the elbows close to your body, curl the bar up slowly toward your chest as you breathe out and you squeeze the biceps.|After a second squeeze at the top of the movement, slowly return to the starting position."],
+  "Smith Machine Calf Raise": [null, [], "Calves", "Place a block or weight plate below the bar on the Smith machine.|Take the bar with both hands facing forward. Rotate the bar to unrack it. This will be your starting position.|Raise your heels as high as possible by pushing off of the balls of your feet, flexing your calf at the top of the contraction.|Return slowly to the starting position as you breathe in while lowering your heels.|Repeat for the recommended amount of repetitions."],
+  "Smith Machine Close-Grip Bench Press": [null, [], "Triceps, Chest, Shoulders", "Place a flat bench underneath the smith machine.|As you breathe in, come down slowly until you feel the bar on your middle chest.|After a second pause, bring the bar back to the starting position as you breathe out and push the bar using your triceps muscles.|Repeat the movement for the prescribed amount of repetitions.|When you are done, lock the bar back in the rack."],
+  "Smith Machine Bent Over Row": [null, [], "Mid back, Biceps, Lats", "Set the barbell attached to the smith machine to a height that is about 2 inches below your knees.|Bend your knees slightly and bring your torso forward, by bending at the waist, while keeping the back straight until it is almost parallel to the floor. Tip: Make sure that you keep the head up.|Now grasp the barbell using an overhand (pronated) grip and unlock it from the smith machine rack.|While keeping the torso stationary, lift the barbell as you breathe out, keeping the elbows close to the body and not doing any force with the forearm other than holding the weights.|Slowly lower the weight again to the starting position as you inhale."],
+  "Smith Machine Upright Row": [null, [], "Traps, Biceps, Mid back", "To begin, set the bar on the smith machine to a height that is around the middle of your thighs.|Lift the barbell up and fully extend your arms with your back straight. There should be a slight bend at the elbows. This is the starting position.|Use your side shoulders to lift the bar as you exhale.|Lower the bar back down slowly to the starting position. Inhale as you perform this portion of the movement.|Repeat for the recommended amount of repetitions."],
+  "Smith Machine Stiff-Legged Deadlift": [null, [], "Hamstrings, Glutes, Lower back", "To begin, set the bar on the smith machine to a height that is around the middle of your thighs.|Lift the bar up by fully extending your arms while keeping your back straight.|Keeping the knees stationary, lower the barbell to over the top of your feet by bending at the waist while keeping your back straight.|Start bringing your torso up straight again as soon as you feel the hamstrings stretch by extending your hips and waist until you are back at the starting position. Inhale as you perform this movement.|Repeat for the recommended amount of repetitions."],
+  "Smith Machine Decline Press": [null, [], "Chest, Shoulders, Triceps", "Position a decline bench in the rack so that the bar will be above your chest. Load an appropriate weight and take your place on the bench.|Rotate the bar to unhook it from the rack and fully extend your arms. Your back should be slightly arched and your shoulder blades retracted. This will be your starting position.|Begin the movement by flexing your arms, lowering the bar to your chest.|Pause briefly, and then extend your arms to push the weight back to the starting position.|After completing the desired number of repetitions, rotate the bar to rack the weight."],
+  "Rope Straight-Arm Pulldown": [null, [], "Lats", "Attach a rope to a high pulley and make your weight selection.|Keeping your arms straight, extend the shoulder to pull the rope down to your thighs.|Pause at the bottom of the motion, squeezing your lats.|Return to the starting position without allowing the weight to fully rest on the stack."],
+  "Cable Hip Adduction": [null, [], "Quads", "Stand in front of a low pulley facing forward with one leg next to the pulley and the other one away.|Attach the ankle cuff to the cable and also to the ankle of the leg that is next to the pulley.|Now step out and away from the stack with a wide stance and grasp the bar of the pulley system.|Stand on the foot that does not have the ankle cuff (the far foot) and allow the leg with the cuff to be pulled towards the low pulley. This will be your starting position.|Now perform the movement by moving the leg with the ankle cuff in front of the far leg by using the inner thighs to abduct the hip. Breathe out during this portion of the movement."],
+  "Standing Cable Wood Chop": [null, [], "Abs, Shoulders", "Connect a standard handle to a tower, and move the cable to the highest pulley position.|With your side to the cable, grab the handle with one hand and step away from the tower.|With your feet positioned shoulder width apart, reach upward with your other hand and grab the handle with both hands. Your arms should still be fully extended.|In one motion, pull the handle down and across your body to your front knee while rotating your torso.|Keep your back and arms straight and core tight while you pivot your back foot and bend your knees to get a full range of motion."],
+  "Pallof Press": [null, [], "Abs, Chest, Shoulders", "Connect a standard handle to a tower, and—if possible—position the cable to shoulder height. If not, a low pulley will suffice.|With your side to the cable, grab the handle with both hands and step away from the tower. You should be approximately arm's length away from the pulley, with the tension of the weight on the cable.|With your feet positioned hip-width apart and knees slightly bent, hold the cable to the middle of your chest. This will be your starting position.|Press the cable away from your chest, fully extending both arms. You core should be tight and engaged.|Hold the repetition for several seconds before returning to the starting position."],
+  "Rack Pulls": [null, [], "Lower back, Forearms, Glutes", "Set up in a power rack with the bar on the pins.|With your head looking forward, extend through the hips and knees, pulling the weight up and back until lockout. Be sure to pull your shoulders back as you complete the movement.|Return the weight to the pins and repeat."],
+  "Trap Bar Deadlift": [null, [], "Quads, Glutes, Hamstrings", "For this exercise load a trap bar, also known as a hex bar, to an appropriate weight resting on the ground. Stand in the center of the apparatus and grasp both handles.|Lower your hips, look forward with your head and keep your chest up.|Begin the movement by driving through the heels and extend your hips and knees. Avoid rounding your back at all times.|At the completion of the movement, lower the weight back to the ground under control."],
+  "Decline Dumbbell Bench Press": [null, [], "Chest, Shoulders, Triceps", "Secure your legs at the end of the decline bench and lie down with a dumbbell on each hand on top of your thighs. The palms of your hand will be facing each other.|Once you are laying down, move the dumbbells in front of you at shoulder width.|Once at shoulder width, rotate your wrists forward so that the palms of your hands are facing away from you. This will be your starting position.|Bring down the weights slowly to your side as you breathe out. Keep full control of the dumbbells at all times. Tip: Throughout the motion, the forearms should always be perpendicular to the floor.|As you breathe out, push the dumbbells up using your pectoral muscles."],
+  "Weighted Pull Ups": [null, [], "Lats, Biceps, Mid back", "Attach a weight to a dip belt and secure it around your waist.|You'll want to bring your torso back about 30 degrees while creating a curvature in your lower back and sticking your chest out. This will be your starting position.|Now, exhale and pull your torso up until your head is above your hands. Concentrate on squeezing yourshoulder blades back and down as you reach the top contracted position.|After a brief moment at the top contracted position, inhale and slowly lower your torso back to the starting position with your arms extended and your lats fully stretched."],
+  "Inverted Row": [null, [], "Mid back, Lats", "Position a bar in a rack to about waist height. You can also use a smith machine.|Take a wider than shoulder width grip on the bar and position yourself hanging underneath the bar. Your body should be straight with your heels on the ground with your arms fully extended. This will be your starting position.|Begin by flexing the elbow, pulling your chest towards the bar. Retract your shoulder blades as you perform the movement.|Pause at the top of the motion, and return yourself to the start position.|Repeat for the desired number of repetitions."],
+  "Barbell Walking Lunge": [null, [], "Quads, Calves, Glutes", "Begin standing with your feet shoulder width apart and a barbell across your upper back.|Step forward with one leg, flexing the knees to drop your hips. Descend until your rear knee nearly touches the ground. Your posture should remain upright, and your front knee should stay above the front foot.|Drive through the heel of your lead foot and extend both knees to raise yourself back up.|Step forward with your rear foot, repeating the lunge on the opposite leg."],
+  "Barbell Shoulder Press": [null, [], "Shoulders, Chest, Triceps", "Sit on a bench with back support in a squat rack. Position a barbell at a height that is just above your head. Grab the barbell with a pronated grip (palms facing forward).|Once you pick up the barbell with the correct grip width, lift the bar up over your head by locking your arms. Hold at about shoulder level and slightly in front of your head. This is your starting position.|Lower the bar down to the shoulders slowly as you inhale.|Lift the bar back up to the starting position as you exhale.|Repeat for the recommended amount of repetitions."],
+  "Seated Dumbbell Press": [null, [], "Shoulders, Triceps", "Grab a couple of dumbbells and sit on a military press bench or a utility bench that has a back support on it as you place the dumbbells upright on top of your thighs.|Clean the dumbbells up one at a time by using your thighs to bring the dumbbells up to shoulder height at each side.|Rotate the wrists so that the palms of your hands are facing forward. This is your starting position.|As you exhale, push the dumbbells up until they touch at the top.|After a second pause, slowly come down back to the starting position as you inhale."],
+  "Cable Iron Cross": [null, [], "Chest", "Begin by moving the pulleys to the high position, select the resistance to be used, and take a handle in each hand.|Stand directly between both pulleys with your arms extended out to your sides. Your head and chest should be up while your arms form a \"T\". This will be your starting position.|Keeping the elbows extended, pull your arms straight to your sides.|Return your arms back to the starting position after a pause at the peak contraction.|Continue the movement for the prescribed number of repetitions."],
+  "Wide-Grip Rear Pull-Up": [null, [], "Lats, Biceps, Mid back", "Grab the pull-up bar with the palms facing forward using a wide grip.|As you have both arms extended in front of you holding the bar, bring your torso forward and head so that there is an imaginary line from the pull-up bar to the back of your neck. This is your starting position.|Pull your torso up until the bar is near the back of your neck.|After a second on the contracted position, start to inhale and slowly lower your torso back to the starting position when your arms are fully extended and the lats are fully stretched.|Repeat this motion for the prescribed amount of repetitions."],
+  "Parallel Bar Dip": [null, [], "Triceps, Chest, Shoulders", "Stand between a set of parallel bars. Place a hand on each bar, and then take a small jump to help you get into the starting position with your arms locked out.|Begin by flexing the elbow, lowering your body until your arms break 90 degrees. Avoid swinging, and maintain good posture throughout the descent.|Reverse the motion by extending the elbow, pushing yourself back up into the starting position.|Repeat for the desired number of repetitions."],
+  "Weighted Sissy Squat": [null, [], "Quads, Calves, Glutes", "Standing upright, with feet at shoulder width and toes raised, use one hand to hold onto the beams of a squat rack and the opposite arm to hold a plate on top of your chest. This is your starting position.|As you use one arm to hold yourself, bend at the knees and slowly lower your torso toward the ground by bringing your pelvis and knees forward.|After your one second hold, use your thigh muscles to bring your torso back up to the starting position. Exhale as you move up.|Repeat for the recommended amount of times."],
+  "Standing Low-Pulley Deltoid Raise": [null, [], "Shoulders, Forearms", "Start by standing to the right side of a low pulley row.|Make sure that your back is erect and your feet are shoulder width apart from each other. This is the starting position.|Begin to use the left hand and come across your body out until it is elevated to shoulder height while exhaling.|Feel the contraction at the top for a second and begin to slowly lower the handle back down to the original starting position while inhaling.|Repeat for the recommended amount of repetitions."],
+  "Cable Rope Rear-Delt Rows": [null, [], "Shoulders, Biceps, Mid back", "Sit in the same position on a low pulley row station as you would if you were doing seated cable rows for the back.|Attach a rope to the pulley and grasp it with an overhand grip. Your arms should be extended and parallel to the floor with the elbows flared out.|Keep your lower back upright and slide your hips back so that your knees are slightly bent. This will be your starting position.|Pull the cable attachment towards your upper chest, just below the neck, as you keep your elbows up and out to the sides.|Go back to the initial position where the arms are extended and the shoulders are stretched forward. Inhale as you perform this portion of the movement."]
+});
+const PHOTO = {"Barbell Bench Press":"Barbell_Bench_Press_-_Medium_Grip","Dumbbell Bench Press":"Dumbbell_Bench_Press","Incline Dumbbell Press":"Incline_Dumbbell_Press","Cable Fly":"Low_Cable_Crossover","Dumbbell Fly":"Dumbbell_Flyes","Push-Up":"Pushups","Lat Pulldown":"Wide-Grip_Lat_Pulldown","Barbell Row":"Bent_Over_Barbell_Row","Seated Cable Row":"Seated_Cable_Rows","Face Pull":"Face_Pull","Overhead Press":"Standing_Military_Press","Dumbbell Shoulder Press":"Dumbbell_Shoulder_Press","Lateral Raise":"Side_Lateral_Raise","Rear Delt Fly":"Seated_Bent-Over_Rear_Delt_Raise","Back Squat":"Barbell_Full_Squat","Goblet Squat":"Goblet_Squat","Leg Press":"Leg_Press","Leg Extension":"Leg_Extensions","Romanian Deadlift":"Romanian_Deadlift","Dumbbell Romanian Deadlift":"Stiff-Legged_Dumbbell_Deadlift","Leg Curl":"Lying_Leg_Curls","Standing Calf Raise":"Standing_Calf_Raises","Bulgarian Split Squat":"Split_Squat_with_Dumbbells","Walking Lunge":"Dumbbell_Lunges","Dumbbell Glute Bridge":"Butt_Lift_Bridge","Barbell Curl":"Barbell_Curl","Hammer Curl":"Hammer_Curls","Dumbbell Curl":"Dumbbell_Bicep_Curl","Triceps Pushdown":"Triceps_Pushdown","Overhead Triceps Extension":"Triceps_Overhead_Extension_with_Rope","Overhead Dumbbell Extension":"Standing_Dumbbell_Triceps_Extension","Dumbbell Kickback":"Tricep_Dumbbell_Kickback","One-Arm Dumbbell Row":"One-Arm_Dumbbell_Row","Bent-Over Dumbbell Row":"Bent_Over_Two-Dumbbell_Row","Dumbbell Pullover":"Bent-Arm_Dumbbell_Pullover","Dumbbell Shrug":"Dumbbell_Shrug","Dead Bug":"Dead_Bug","Plank":"Plank","Hanging Knee Raise":"Knee_Hip_Raise_On_Parallel_Bars","Chest Press Machine":"Leverage_Chest_Press","Vertical Chest Press Machine":"Machine_Bench_Press","Incline Chest Press Machine":"Leverage_Incline_Chest_Press","Pec Deck":"Butterfly","Cable Crossover":"Cable_Crossover","Smith Machine Bench Press":"Smith_Machine_Bench_Press","Smith Machine Incline Press":"Smith_Machine_Incline_Bench_Press","Incline Barbell Bench Press":"Barbell_Incline_Bench_Press_-_Medium_Grip","Decline Bench Press":"Decline_Barbell_Bench_Press","Close-Grip Bench Press":"Close-Grip_Barbell_Bench_Press","Chest Dip":"Dips_-_Chest_Version","Assisted Dip Machine":"Dip_Machine","Machine Lat Pulldown":"Full_Range-Of-Motion_Lat_Pulldown","Vertical Row Machine":"Leverage_High_Row","Seated Row Machine":"Leverage_Iso_Row","Chest-Supported Row":"Lying_T-Bar_Row","Long Pull Row":"Seated_Cable_Rows","T-Bar Row":"T-Bar_Row_with_Handle","Straight-Arm Pulldown":"Straight-Arm_Pulldown","Pull-Up":"Pullups","Chin-Up":"Chin-Up","Assisted Chin-Up Machine":"Band_Assisted_Pull-Up","Deadlift":"Barbell_Deadlift","Back Extension":"Hyperextensions_Back_Extensions","Low Back Extension Machine":"Hyperextensions_Back_Extensions","Barbell Shrug":"Barbell_Shrug","Shoulder Press Machine":"Leverage_Shoulder_Press","Smith Machine Shoulder Press":"Smith_Machine_Overhead_Shoulder_Press","Arnold Press":"Arnold_Dumbbell_Press","Front Raise":"Front_Dumbbell_Raise","Cable Lateral Raise":"Cable_Seated_Lateral_Raise","Reverse Pec Deck":"Reverse_Machine_Flyes","Upright Row":"Upright_Barbell_Row","Hack Squat":"Hack_Squat","Smith Machine Squat":"Smith_Machine_Squat","Front Squat":"Front_Barbell_Squat","Seated Leg Curl":"Seated_Leg_Curl","Hip Abduction Machine":"Thigh_Abductor","Hip Adduction Machine":"Thigh_Adductor","Glute Isolator Machine":"Glute_Kickback","Cable Glute Kickback":"One-Legged_Cable_Kickback","Barbell Hip Thrust":"Barbell_Hip_Thrust","Seated Calf Raise":"Seated_Calf_Raise","Reverse Lunge":"Dumbbell_Rear_Lunge","Stiff-Leg Deadlift":"Stiff-Legged_Barbell_Deadlift","Sumo Deadlift":"Sumo_Deadlift","Good Morning":"Good_Morning","Seated Triceps Extension Machine":"Machine_Triceps_Extension","Seated Dip Machine":"Dip_Machine","Cambered Curl (Preacher Machine)":"Machine_Preacher_Curls","Preacher Curl":"Preacher_Curl","EZ-Bar Curl":"EZ-Bar_Curl","Cable Curl":"Standing_Biceps_Cable_Curl","Incline Dumbbell Curl":"Incline_Dumbbell_Curl","Skull Crusher":"EZ-Bar_Skullcrusher","Rope Triceps Pushdown":"Triceps_Pushdown_-_Rope_Attachment","Ab Crunch Machine":"Ab_Crunch_Machine","Cable Crunch":"Cable_Crunch","Crunch":"Crunches","Hanging Leg Raise":"Hanging_Leg_Raise","Machine Bicep Curl":"Machine_Bicep_Curl","Leverage Decline Chest Press":"Leverage_Decline_Chest_Press","Lying Machine Squat":"Lying_Machine_Squat","Leverage Shrug":"Leverage_Shrug","Calf Press":"Calf_Press","Calf Press On The Leg Press Machine":"Calf_Press_On_The_Leg_Press_Machine","Leverage Deadlift":"Leverage_Deadlift","Reverse Hyperextension":"Reverse_Hyperextension","Glute Ham Raise":"Glute_Ham_Raise","Standing Leg Curl":"Standing_Leg_Curl","Narrow Stance Leg Press":"Narrow_Stance_Leg_Press","Narrow Stance Hack Squats":"Narrow_Stance_Hack_Squats","Torso Rotation":"Torso_Rotation","Single-Leg Leg Extension":"Single-Leg_Leg_Extension","Cable Chest Press":"Cable_Chest_Press","Standing Cable Chest Press":"Standing_Cable_Chest_Press","Incline Cable Chest Press":"Incline_Cable_Chest_Press","Cable Shoulder Press":"Cable_Shoulder_Press","Cable Rear Delt Fly":"Cable_Rear_Delt_Fly","Cable Shrugs":"Cable_Shrugs","Low Cable Crossover":"Low_Cable_Crossover","Single-Arm Cable Crossover":"Single-Arm_Cable_Crossover","Underhand Cable Pulldowns":"Underhand_Cable_Pulldowns","V-Bar Pulldown":"V-Bar_Pulldown","Close-Grip Front Lat Pulldown":"Close-Grip_Front_Lat_Pulldown","One Arm Lat Pulldown":"One_Arm_Lat_Pulldown","Kneeling High Pulley Row":"Kneeling_High_Pulley_Row","Upright Cable Row":"Upright_Cable_Row","Triceps Pushdown - V-Bar Attachment":"Triceps_Pushdown_-_V-Bar_Attachment","Reverse Grip Triceps Pushdown":"Reverse_Grip_Triceps_Pushdown","Cable Preacher Curl":"Cable_Preacher_Curl","High Cable Curls":"High_Cable_Curls","Overhead Cable Curl":"Overhead_Cable_Curl","Lying Cable Curl":"Lying_Cable_Curl","Smith Machine Calf Raise":"Smith_Machine_Calf_Raise","Smith Machine Close-Grip Bench Press":"Smith_Machine_Close-Grip_Bench_Press","Smith Machine Bent Over Row":"Smith_Machine_Bent_Over_Row","Smith Machine Upright Row":"Smith_Machine_Upright_Row","Smith Machine Stiff-Legged Deadlift":"Smith_Machine_Stiff-Legged_Deadlift","Smith Machine Decline Press":"Smith_Machine_Decline_Press","Rope Straight-Arm Pulldown":"Rope_Straight-Arm_Pulldown","Cable Hip Adduction":"Cable_Hip_Adduction","Standing Cable Wood Chop":"Standing_Cable_Wood_Chop","Pallof Press":"Pallof_Press","Rack Pulls":"Rack_Pulls","Trap Bar Deadlift":"Trap_Bar_Deadlift","Decline Dumbbell Bench Press":"Decline_Dumbbell_Bench_Press","Weighted Pull Ups":"Weighted_Pull_Ups","Inverted Row":"Inverted_Row","Barbell Walking Lunge":"Barbell_Walking_Lunge","Barbell Shoulder Press":"Barbell_Shoulder_Press","Seated Dumbbell Press":"Seated_Dumbbell_Press","Cable Iron Cross":"Cable_Iron_Cross","Wide-Grip Rear Pull-Up":"Wide-Grip_Rear_Pull-Up","Parallel Bar Dip":"Parallel_Bar_Dip","Weighted Sissy Squat":"Weighted_Sissy_Squat","Standing Low-Pulley Deltoid Raise":"Standing_Low-Pulley_Deltoid_Raise","Cable Rope Rear-Delt Rows":"Cable_Rope_Rear-Delt_Rows"};
+
+const IMG_BASE = "https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/";
+const IMG_RAW = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
+function photoHTML(name) {
+  const id = PHOTO[name];
+  if (!id) return "";
+  return `<div class="ph"><img src="${IMG_BASE}${id}/0.jpg" data-id="${id}" data-n="0" alt="${esc(name)}, start position" loading="lazy">` +
+    `<img class="b" src="${IMG_BASE}${id}/1.jpg" data-id="${id}" data-n="1" alt="${esc(name)}, end position" loading="lazy"></div>`;
+}
+const visual = (name, still) => photoHTML(name) || demoSVG(name, still);
+/* if the CDN is blocked, try GitHub directly */
+document.addEventListener("error", (e) => {
+  const t = e.target;
+  if (t && t.tagName === "IMG" && t.dataset && t.dataset.id && !t.dataset.fb) {
+    t.dataset.fb = "1";
+    t.src = IMG_RAW + t.dataset.id + "/" + t.dataset.n + ".jpg";
+  }
+}, true);
+
+/* extra words people search for, so "camber curl" or "long pull" still find the right machine */
+const ALIAS = {
+  "Cambered Curl (Preacher Machine)": "camber cambered curl preacher",
+  "Assisted Chin-Up Machine": "dip chin assist assisted",
+  "Assisted Dip Machine": "dip chin assist assisted",
+  "Long Pull Row": "long pull low cable row",
+  "Vertical Row Machine": "vertical row",
+  "Machine Lat Pulldown": "pulldown machine lat",
+  "Vertical Chest Press Machine": "chest press vertical",
+  "Glute Isolator Machine": "isolator lsolator isolateral glute kickback",
+  "Low Back Extension Machine": "abilow ab low back lower back extension",
+  "Ab Crunch Machine": "abilow ab low back abs crunch",
+  "Reverse Pec Deck": "rear delt pec fly rear delt",
+  "Pec Deck": "pec fly chest fly butterfly",
+  "Hip Abduction Machine": "abduction abductor outer thigh",
+  "Hip Adduction Machine": "adduction adductor inner thigh",
+  "Seated Triceps Extension Machine": "seated tricep extension",
+  "Leg Press": "leg press machine",
+  "Incline Chest Press Machine": "incline press",
+  "Smith Machine Bench Press": "smith machine",
+  "Smith Machine Incline Press": "smith machine",
+  "Smith Machine Shoulder Press": "smith machine",
+  "Smith Machine Squat": "smith machine"
+};
+
+const SMIL = `dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.12;.5;.62;1" keySplines="0 0 1 1;.5 0 .5 1;0 0 1 1;.5 0 .5 1"`;
+const tw = (attr, a, b) => (a === b ? "" : `<animate attributeName="${attr}" values="${a};${a};${b};${b};${a}" ${SMIL}/>`);
+
+function demoSVG(name, still) {
+  const twx = still ? () => "" : tw;
+  const h = HOW[name];
+  if (!h) return "";
+  if (!TPL[h[0]]) return "";
+  const T = TPL[h[0]], A = T.A, B = T.B;
+  const get = (P, k) => {
+    if (k === "f") return P.f || [P.a[0] + 12, P.a[1]];
+    if (k === "f2") return P.f2 || (P.a2 ? [P.a2[0] + 12, P.a2[1]] : null);
+    return P[k] || null;
+  };
+  const seg = (k1, k2, cls) => {
+    const a1 = get(A, k1), a2 = get(A, k2), b1 = get(B, k1), b2 = get(B, k2);
+    if (!(a1 && a2 && b1 && b2)) return "";
+    return `<line class="limb ${cls}" x1="${a1[0]}" y1="${a1[1]}" x2="${a2[0]}" y2="${a2[1]}">` +
+      twx("x1", a1[0], b1[0]) + twx("y1", a1[1], b1[1]) + twx("x2", a2[0], b2[0]) + twx("y2", a2[1], b2[1]) + `</line>`;
+  };
+  const farCls = T.front ? "" : "far";
+  const far = [["n", "e2"], ["e2", "w2"], ["p", "k2"], ["k2", "a2"], ["a2", "f2"]].map(([x, y]) => seg(x, y, farCls)).join("");
+  const body = [["n", "p"], ["n", "h"], ["n", "e"], ["e", "w"], ["p", "k"], ["k", "a"], ["a", "f"]].map(([x, y]) => seg(x, y, "")).join("");
+  const ha = A.h, hb = B.h;
+  const head = `<circle class="head" r="8" cx="${ha[0]}" cy="${ha[1]}">${twx("cx", ha[0], hb[0])}${twx("cy", ha[1], hb[1])}</circle>`;
+
+  const held = h[1].map((spec) => {
+    const [type, at, to] = spec.split(":");
+    const pa = get(A, at), pb = get(B, at);
+    if (!pa || !pb) return "";
+    if (type === "cable") {
+      const [tx, ty] = to.split(",").map(Number);
+      return `<line class="cable" x1="${pa[0]}" y1="${pa[1]}" x2="${tx}" y2="${ty}">${twx("x1", pa[0], pb[0])}${twx("y1", pa[1], pb[1])}</line><circle class="pulley" cx="${tx}" cy="${ty}" r="4"/>`;
+    }
+    const r = type === "plate" ? 9 : 5;
+    return `<circle class="${type}" r="${r}" cx="${pa[0]}" cy="${pa[1]}">${twx("cx", pa[0], pb[0])}${twx("cy", pa[1], pb[1])}</circle>`;
+  }).join("");
+
+  return `<svg class="fig" viewBox="0 -26 200 180" role="img" aria-label="Animated demo of ${esc(name)}">` +
+    `<line class="floor" x1="10" y1="145" x2="190" y2="145"/>${T.scene ? (still ? SC[T.scene].replace(/<animate[^>]*\/>/g, "") : SC[T.scene]) : ""}${far}${body}${held}${head}</svg>`;
+}
+
+function pauseMotionIfNeeded() {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll("svg.fig").forEach((s) => s.pauseAnimations && s.pauseAnimations());
+  }
+}
+
+function openHow(name) {
+  const h = HOW[name];
+  if (!h) return;
+  const ph = photoHTML(name), svg = demoSVG(name);
+  let fig = ph || svg;
+  if (ph && svg) {
+    fig = `<div class="seg"><button type="button" class="on" data-t="p">Real photos</button><button type="button" data-t="a">Simple animation</button></div>` +
+      `<div id="figP">${ph}</div><div id="figA" hidden><div style="padding:12px 28px 4px">${svg}</div></div>`;
+  }
+  $("#howBody").innerHTML = `
+    <div class="how-fig">${fig}</div>
+    <div class="how-body">
+      <h3>${esc(name)}</h3>
+      <p class="sub">${esc(h[2])}</p>
+      <ol>${h[3].split("|").map((t) => `<li>${esc(t)}</li>`).join("")}</ol>
+      <div class="tipbox">Start with a light weight so the last 2 reps feel hard but your form stays clean. If you are unsure, ask a gym trainer to check your form once.</div>
+      ${ph ? `<p class="credit">Photos: Free Exercise DB (public domain).</p>` : ""}
+      <button class="btn full" id="howClose" type="button">Got it</button>
+    </div>`;
+  const dlg = $("#how");
+  if (!dlg.open) dlg.showModal();
+  $("#howClose").onclick = () => dlg.close();
+  dlg.querySelectorAll(".seg button").forEach((b) => (b.onclick = () => {
+    dlg.querySelectorAll(".seg button").forEach((x) => x.classList.toggle("on", x === b));
+    $("#figP").hidden = b.dataset.t !== "p";
+    $("#figA").hidden = b.dataset.t !== "a";
+    pauseMotionIfNeeded();
+  }));
+  pauseMotionIfNeeded();
+}
+
+/* ============ 3. Schedule generator (rules + your logged history) ============ */
+const EXERCISES = {
+  full_gym: {
+    chest: ["Barbell Bench Press", "Incline Dumbbell Press", "Cable Fly", "Push-Up", "Chest Press Machine", "Pec Deck"],
+    back: ["Lat Pulldown", "Barbell Row", "Seated Cable Row", "Face Pull", "Seated Row Machine", "T-Bar Row"],
+    shoulders: ["Overhead Press", "Lateral Raise", "Rear Delt Fly"],
+    quads: ["Back Squat", "Leg Press", "Leg Extension", "Hack Squat"],
+    hams: ["Romanian Deadlift", "Leg Curl", "Seated Leg Curl"],
+    calves: ["Standing Calf Raise"],
+    biceps: ["Barbell Curl", "Hammer Curl", "EZ-Bar Curl"],
+    triceps: ["Triceps Pushdown", "Overhead Triceps Extension", "Rope Triceps Pushdown"],
+    core: ["Plank", "Hanging Knee Raise"]
+  },
+  dumbbells: {
+    chest: ["Dumbbell Bench Press", "Incline Dumbbell Press", "Dumbbell Fly", "Push-Up"],
+    back: ["One-Arm Dumbbell Row", "Dumbbell Pullover", "Bent-Over Dumbbell Row", "Dumbbell Shrug"],
+    shoulders: ["Dumbbell Shoulder Press", "Lateral Raise", "Rear Delt Fly"],
+    quads: ["Goblet Squat", "Bulgarian Split Squat", "Walking Lunge"],
+    hams: ["Dumbbell Romanian Deadlift", "Dumbbell Glute Bridge"],
+    calves: ["Standing Calf Raise"],
+    biceps: ["Dumbbell Curl", "Hammer Curl"],
+    triceps: ["Overhead Dumbbell Extension", "Dumbbell Kickback"],
+    core: ["Plank", "Dead Bug"]
+  },
+  machines: {
+    chest: ["Chest Press Machine", "Incline Chest Press Machine", "Pec Deck", "Vertical Chest Press Machine"],
+    back: ["Machine Lat Pulldown", "Seated Row Machine", "Vertical Row Machine", "Long Pull Row"],
+    shoulders: ["Shoulder Press Machine", "Reverse Pec Deck", "Cable Lateral Raise"],
+    quads: ["Leg Press", "Hack Squat", "Leg Extension"],
+    hams: ["Seated Leg Curl", "Glute Isolator Machine", "Leg Curl"],
+    calves: ["Seated Calf Raise"],
+    biceps: ["Cambered Curl (Preacher Machine)", "Cable Curl"],
+    triceps: ["Seated Triceps Extension Machine", "Rope Triceps Pushdown"],
+    core: ["Ab Crunch Machine", "Low Back Extension Machine"]
+  }
+};
+
+const DAY_TYPES = {
+  full:  { name: "Full Body", groups: ["chest", "back", "quads", "hams", "shoulders", "core"] },
+  push:  { name: "Push",      groups: ["chest", "shoulders", "chest", "triceps", "shoulders", "triceps"] },
+  pull:  { name: "Pull",      groups: ["back", "back", "back", "biceps", "biceps", "core"] },
+  legs:  { name: "Legs",      groups: ["quads", "hams", "quads", "hams", "calves", "core"] },
+  upper: { name: "Upper",     groups: ["chest", "back", "shoulders", "back", "biceps", "triceps"] },
+  lower: { name: "Lower",     groups: ["quads", "hams", "quads", "hams", "calves", "core"] }
+};
+
+const SPLITS = {
+  2: { label: "Full Body x2", types: ["full", "full"], slots: [0, 3] },
+  3: { label: "Full Body x3", types: ["full", "full", "full"], slots: [0, 2, 4] },
+  4: { label: "Upper / Lower", types: ["upper", "lower", "upper", "lower"], slots: [0, 1, 3, 4] },
+  5: { label: "Push / Pull / Legs + Upper / Lower", types: ["push", "pull", "legs", "upper", "lower"], slots: [0, 1, 2, 4, 5] },
+  6: { label: "Push / Pull / Legs x2", types: ["push", "pull", "legs", "push", "pull", "legs"], slots: [0, 1, 2, 3, 4, 5] }
+};
+
+function setsReps(goal, level, group, idx, exName) {
+  if (exName === "Plank") return { sets: 3, reps: "30-45 sec" };
+  if (group === "core" || group === "calves") return { sets: 3, reps: "12-15" };
+  if (goal === "fat_loss") return { sets: 3, reps: "12-15" };
+  if (goal === "strength") {
+    return idx < 2
+      ? { sets: level === "beginner" ? 4 : 5, reps: "4-6" }
+      : { sets: 3, reps: "6-8" };
+  }
+  return { sets: level === "beginner" ? 3 : 4, reps: "8-12" };
+}
+
+/* Looks at the last logged session of one exercise and suggests the next weight. */
+function nextTarget(name, repsText, plannedSets, logs, deload, step) {
+  const m = /(\d+)\s*-\s*(\d+)/.exec(repsText);
+  if (!m || /sec/.test(repsText)) return null;
+  const hi = Number(m[2]);
+  const rows = logs.filter((l) => l.exercise === name && Number(l.weight_kg) > 0);
+  if (!rows.length) return null;
+  const lastDate = rows.reduce((mx, l) => (l.logged_on > mx ? l.logged_on : mx), "");
+  const last = rows.filter((l) => l.logged_on === lastDate);
+  const top = Math.max(...last.map((l) => Number(l.weight_kg)));
+  const topSets = last.filter((l) => Number(l.weight_kg) === top);
+  if (deload) return { kg: round05(top * 0.9), cue: "Lighter after a break" };
+  const hitAll = topSets.length >= plannedSets && topSets.every((l) => Number(l.reps) >= hi);
+  if (hitAll) return { kg: top + step, cue: "You hit the top reps, add weight" };
+  return { kg: top, cue: "Same weight, chase more reps" };
+}
+
+function generateSchedule(p, logs) {
+  const days = Math.min(6, Math.max(2, Number(p.days_per_week) || 3));
+  const split = SPLITS[days];
+  const lib = EXERCISES[p.equipment] || EXERCISES.full_gym;
+  const step = p.equipment === "dumbbells" ? 2 : 2.5;
+  const todayISO = localISO(new Date());
+
+  const lastLogDate = logs.length ? logs.reduce((mx, l) => (l.logged_on > mx ? l.logged_on : mx), "") : null;
+  const deload = lastLogDate ? daysBetween(lastLogDate, todayISO) >= 14 : false;
+
+  const seen = {};
+  const out = [];
+  split.types.forEach((type, i) => {
+    const t = DAY_TYPES[type];
+    const variant = seen[type] || 0;
+    seen[type] = variant + 1;
+    const used = {};
+    let groups = t.groups;
+    if (p.level === "beginner") groups = groups.slice(0, 5);
+
+    const exercises = groups.map((g, idx) => {
+      const occ = used[g] || 0;
+      used[g] = occ + 1;
+      const list = lib[g];
+      const name = list[(occ + variant) % list.length];
+      const sr = setsReps(p.goal, p.level, g, idx, name);
+      const tg = nextTarget(name, sr.reps, sr.sets, logs, deload, step);
+      return { name, ...sr, target_kg: tg ? tg.kg : null, cue: tg ? tg.cue : null };
+    });
+    out.push({ weekday: split.slots[i], name: t.name, exercises });
+  });
+
+  let basis;
+  if (!logs.length) {
+    basis = "First schedule. Log your sets in Today and the next schedule will set your weights for you.";
+  } else {
+    const recent = new Set(logs.filter((l) => daysBetween(l.logged_on, todayISO) <= 28).map((l) => l.logged_on + "|" + l.day_name));
+    basis = `Built from your logs: ${recent.size} session${recent.size === 1 ? "" : "s"} in the last 4 weeks. ` +
+      (deload ? "You took a break of 2 weeks or more, so weights start 10% lighter." : "Weights go up where you hit the top reps on every set.");
+  }
+  return { split: split.label, days: out, basis };
+}
+
+/* ============ 4. Data (Supabase) ============ */
+async function loadData() {
+  const uid = state.user.id;
+  const pr = await db.from("profiles").select("*").eq("id", uid).maybeSingle();
+  state.profile = pr.data || null;
+  const sc = await db.from("schedules").select("*").eq("user_id", uid)
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  state.schedule = sc.data ? sc.data.plan : null;
+  await loadLogs();
+}
+
+async function loadLogs() {
+  const uid = state.user.id;
+  const r = await db.from("workout_logs").select("*").eq("user_id", uid)
+    .order("logged_on", { ascending: false }).order("id", { ascending: true }).limit(2000);
+  if (r.error) throw r.error;
+  state.logs = r.data || [];
+}
+
+async function saveProfile(values, rebuild) {
+  const uid = state.user.id;
+  const a = await db.from("profiles").upsert({ id: uid, ...values });
+  if (a.error) throw a.error;
+  if (rebuild) {
+    await loadLogs();
+    const plan = generateSchedule(values, state.logs);
+    const b = await db.from("schedules").insert({ user_id: uid, split_type: plan.split, plan });
+    if (b.error) throw b.error;
+    state.sessionDayIdx = null;
+  }
+  await loadData();
+}
+
+/* ============ 5. Shell + routing ============ */
+const ICONS = {
+  today: `<svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg>`,
+  schedule: `<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>`,
+  history: `<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v5l3 2"/></svg>`,
+  profile: `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>`,
+  library: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>`
+};
+
+function render() {
+  const app = $("#app");
+  const nav = $("#nav");
+  const top = $("#topRight");
+  nav.innerHTML = "";
+  top.innerHTML = "";
+  const withNav = !!(state.user && state.profile);
+  document.body.classList.toggle("anon", !withNav);
+
+  if (!configured) {
+    app.innerHTML = `<div class="card narrow"><h2 style="font-size:34px;margin-bottom:12px">One step left</h2>
+      <div class="notice">Open this file in a text editor and paste your Supabase values at the top of the script:
+      <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code>. Save and refresh.</div></div>`;
+    return;
+  }
+  if (!state.ready) { app.innerHTML = `<p class="sub">Loading...</p>`; return; }
+  if (!state.user) return renderAuth(app);
+
+  top.innerHTML = `<button class="btn ghost small" id="logout">Log out</button>`;
+  $("#logout").onclick = async () => { await db.auth.signOut(); };
+
+  if (!state.profile) return renderProfile(app);
+
+  const tabs = [["today", "Today"], ["schedule", "Schedule"], ["library", "Library"], ["history", "History"], ["profile", "Profile"]];
+  nav.innerHTML = tabs.map(([k, l]) => `<button data-v="${k}" ${state.view === k ? 'aria-current="page"' : ""}>${ICONS[k]}<span>${l}</span></button>`).join("");
+  nav.querySelectorAll("button").forEach((b) => (b.onclick = () => { state.view = b.dataset.v; render(); window.scrollTo(0, 0); }));
+
+  if (state.view === "schedule") renderSchedule(app);
+  else if (state.view === "library") renderLibrary(app);
+  else if (state.view === "history") renderHistory(app);
+  else if (state.view === "profile") renderProfile(app);
+  else renderToday(app);
+  pauseMotionIfNeeded();
+}
+
+/* ============ 6. Auth ============ */
+function renderAuth(app) {
+  const login = state.authMode === "login";
+  app.innerHTML = `
+  <div class="card narrow">
+    <h2 style="font-size:40px;margin-bottom:8px">${login ? "Welcome back" : "Create your account"}</h2>
+    <p class="sub">${login ? "Log in to see today\u2019s workout and your history." : "Sign up, add your details, and get a schedule built for you."}</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabLogin" aria-selected="${login}">Log in</button>
+      <button role="tab" id="tabSignup" aria-selected="${!login}">Sign up</button>
+    </div>
+    <form id="authForm" novalidate>
+      <div class="field"><label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="password">Password</label>
+        <input id="password" type="password" minlength="6" autocomplete="${login ? "current-password" : "new-password"}" required></div>
+      <button class="btn full" id="authBtn" type="submit">${login ? "Log in" : "Create account"}</button>
+      <p class="msg" id="msg" role="alert"></p>
+    </form>
+  </div>`;
+  $("#tabLogin").onclick = () => { state.authMode = "login"; render(); };
+  $("#tabSignup").onclick = () => { state.authMode = "signup"; render(); };
+  $("#authForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const email = $("#email").value.trim();
+    const password = $("#password").value;
+    if (!email || password.length < 6) return setMsg("Enter your email and a password of at least 6 characters.", "err");
+    $("#authBtn").disabled = true;
+    setMsg("");
+    if (login) {
+      const { error } = await db.auth.signInWithPassword({ email, password });
+      if (error) { setMsg(error.message, "err"); $("#authBtn").disabled = false; }
+    } else {
+      const { data, error } = await db.auth.signUp({ email, password });
+      if (error) { setMsg(error.message, "err"); $("#authBtn").disabled = false; return; }
+      if (!data.session) { setMsg("Account created. Confirm your email, then log in.", "good"); $("#authBtn").disabled = false; }
+    }
+  };
+}
+
+/* ============ 7. Profile ============ */
+function bmi(p) {
+  const m = Number(p.height_cm) / 100;
+  if (!m) return null;
+  const v = Number(p.weight_kg) / (m * m);
+  const cat = v < 18.5 ? "Underweight" : v < 25 ? "Normal" : v < 30 ? "Overweight" : "Obese";
+  return { value: v.toFixed(1), cat };
+}
+
+function renderProfile(app) {
+  const p = state.profile || {};
+  const first = !state.profile;
+  const b = first ? null : bmi(p);
+  const opt = (val, label, cur) => `<option value="${val}" ${String(cur) === String(val) ? "selected" : ""}>${label}</option>`;
+
+  app.innerHTML = `
+  <div class="head"><div>
+    <h2>${first ? "Tell us<br>about you" : "Your<br>details"}</h2>
+    <p class="sub">${first ? "We use this to build your first schedule." : "Update your numbers any time."}</p>
+  </div></div>
+  ${first ? "" : `<dl class="stats">
+    <div class="stat"><dt>Age</dt><dd>${esc(p.age)}<small> yrs</small></dd></div>
+    <div class="stat"><dt>Height</dt><dd>${esc(p.height_cm)}<small> cm</small></dd></div>
+    <div class="stat"><dt>Weight</dt><dd>${esc(p.weight_kg)}<small> kg</small></dd></div>
+    <div class="stat"><dt>BMI</dt><dd>${b ? b.value : "-"}<small> ${b ? b.cat : ""}</small></dd></div>
+  </dl>`}
+  <form id="profForm" class="card" novalidate>
+    <div class="grid2">
+      <div class="field"><label for="name">Name</label><input id="name" value="${esc(p.name)}" required></div>
+      <div class="field"><label for="gender">Gender</label>
+        <select id="gender" required>
+          ${opt("", "Select", p.gender || "")}${opt("male", "Male", p.gender)}${opt("female", "Female", p.gender)}
+        </select></div>
+    </div>
+    <div class="grid3">
+      <div class="field"><label for="age">Age (years)</label><input id="age" type="number" min="13" max="90" value="${esc(p.age)}" required></div>
+      <div class="field"><label for="height">Height (cm)</label><input id="height" type="number" min="120" max="230" step="0.1" value="${esc(p.height_cm)}" required></div>
+      <div class="field"><label for="weight">Weight (kg)</label><input id="weight" type="number" min="30" max="250" step="0.1" value="${esc(p.weight_kg)}" required></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="goal">Goal</label>
+        <select id="goal">${opt("muscle", "Build muscle", p.goal || "muscle")}${opt("fat_loss", "Lose fat", p.goal)}${opt("strength", "Get stronger", p.goal)}</select></div>
+      <div class="field"><label for="level">Experience</label>
+        <select id="level">${opt("beginner", "Beginner", p.level || "beginner")}${opt("intermediate", "Intermediate", p.level)}</select></div>
+      <div class="field"><label for="days">Gym days per week</label>
+        <select id="days">${[2, 3, 4, 5, 6].map((d) => opt(d, d + " days", p.days_per_week || 3)).join("")}</select></div>
+      <div class="field"><label for="equip">Equipment</label>
+        <select id="equip">${opt("full_gym", "Full gym (weights + machines)", p.equipment || "full_gym")}${opt("machines", "Machines only", p.equipment)}${opt("dumbbells", "Dumbbells only", p.equipment)}</select></div>
+    </div>
+    <div class="actions">
+      ${first
+        ? `<button class="btn" type="submit" data-rebuild="1">Build my schedule</button>`
+        : `<button class="btn" type="submit" data-rebuild="1">Save and rebuild schedule</button>
+           <button class="btn ghost" type="submit" data-rebuild="0">Save details only</button>`}
+    </div>
+    <p class="msg" id="msg" role="alert"></p>
+  </form>`;
+
+  $("#profForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const rebuild = !e.submitter || e.submitter.dataset.rebuild === "1";
+    const v = {
+      name: $("#name").value.trim(),
+      gender: $("#gender").value,
+      age: parseInt($("#age").value, 10),
+      height_cm: parseFloat($("#height").value),
+      weight_kg: parseFloat($("#weight").value),
+      goal: $("#goal").value,
+      level: $("#level").value,
+      days_per_week: parseInt($("#days").value, 10),
+      equipment: $("#equip").value
+    };
+    if (!v.name) return setMsg("Enter your name.", "err");
+    if (!v.gender) return setMsg("Select your gender.", "err");
+    if (!(v.age >= 13 && v.age <= 90)) return setMsg("Age must be between 13 and 90.", "err");
+    if (!(v.height_cm >= 120 && v.height_cm <= 230)) return setMsg("Height must be between 120 and 230 cm.", "err");
+    if (!(v.weight_kg >= 30 && v.weight_kg <= 250)) return setMsg("Weight must be between 30 and 250 kg.", "err");
+
+    e.target.querySelectorAll("button").forEach((x) => (x.disabled = true));
+    setMsg("Saving...");
+    try {
+      await saveProfile(v, rebuild);
+      if (rebuild) state.view = "schedule";
+      render();
+    } catch (err) {
+      setMsg("Could not save: " + (err.message || err), "err");
+      e.target.querySelectorAll("button").forEach((x) => (x.disabled = false));
+    }
+  };
+}
+
+/* ============ 8. Today: log a workout ============ */
+function defaultDayIdx(plan, iso) {
+  if (!plan) return -1;
+  return plan.days.findIndex((d) => d.weekday === weekdayIdx(parseISO(iso)));
+}
+
+function lastSession(name, beforeISO) {
+  const rows = state.logs.filter((l) => l.exercise === name && l.logged_on < beforeISO);
+  if (!rows.length) return null;
+  const date = rows.reduce((mx, l) => (l.logged_on > mx ? l.logged_on : mx), "");
+  const sets = rows.filter((l) => l.logged_on === date).sort((a, b) => a.set_no - b.set_no);
+  return { date, sets };
+}
+
+function sessionBodyHtml(rows) {
+  const byEx = new Map();
+  rows.slice().sort((a, b) => a.set_no - b.set_no).forEach((r) => {
+    if (!byEx.has(r.exercise)) byEx.set(r.exercise, []);
+    byEx.get(r.exercise).push(r);
+  });
+  return [...byEx.entries()].map(([name, sets]) => `
+    <div class="sess-ex"><b>${esc(name)}</b>
+      <div>${sets.map((r) => `${kg(r.weight_kg)} kg x ${r.reps}`).join(",&nbsp; ")}</div></div>`).join("");
+}
+
+function renderToday(app) {
+  const plan = state.schedule;
+  const todayISO = localISO(new Date());
+  if (state.sessionDate > todayISO) state.sessionDate = todayISO;
+  const iso = state.sessionDate;
+
+  if (!plan) {
+    app.innerHTML = `<div class="head"><div><h2>Today</h2></div></div>
+      <div class="card rest-card"><h3>No schedule yet</h3><p class="sub" style="margin-bottom:16px">Build one from the Schedule tab.</p>
+      <button class="btn" id="goSched">Open schedule</button></div>`;
+    $("#goSched").onclick = () => { state.view = "schedule"; render(); };
+    return;
+  }
+
+  if (state.sessionDayIdx === null) state.sessionDayIdx = defaultDayIdx(plan, iso);
+  const idx = state.sessionDayIdx;
+  const day = idx >= 0 ? plan.days[idx] : idx === -2 ? { name: "Extra workout", exercises: [] } : null;
+  const d = parseISO(iso);
+
+  /* week strip */
+  const mon = new Date();
+  mon.setDate(mon.getDate() - weekdayIdx(mon));
+  const loggedDates = new Set(state.logs.map((l) => l.logged_on));
+  const weekHtml = WEEK.map((w, i) => {
+    const dd = new Date(mon); dd.setDate(mon.getDate() + i);
+    const di = localISO(dd);
+    const planned = plan.days.some((x) => x.weekday === i);
+    const done = loggedDates.has(di);
+    const future = di > todayISO;
+    return `<button class="wd ${done ? "done" : ""} ${planned && !done ? "plan" : ""} ${di === todayISO ? "now" : ""} ${di === iso ? "sel" : ""}" data-date="${di}" ${future ? "disabled" : ""} aria-label="${WEEK_LONG[i]}${done ? ", workout logged" : planned ? ", workout planned" : ", rest"}"><span>${w}</span><i></i></button>`;
+  }).join("");
+
+  const dayOptions = (idx === -1 ? `<option value="-1" selected>Rest day. Pick a workout to log</option>` : "") +
+    plan.days.map((x, i) => `<option value="${i}" ${i === idx ? "selected" : ""}>${WEEK_LONG[x.weekday]}: ${esc(x.name)}</option>`).join("") +
+    `<option value="-2" ${idx === -2 ? "selected" : ""}>Free workout: add your own exercises</option>`;
+
+  let body = "";
+  let showRing = false;
+  const existing = day ? state.logs.filter((l) => l.logged_on === iso && l.day_name === day.name) : [];
+  const locked = !!day && iso < todayISO && existing.length > 0;
+
+  if (!day) {
+    body = `<div class="card rest-card"><h3>Rest day</h3><p class="sub">Nothing scheduled for ${WEEK_LONG[weekdayIdx(d)]}. Recover well, or pick a workout above if you trained anyway.</p></div>`;
+  } else if (locked) {
+    body = `<div class="locked"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <div>This session is recorded and locked, so your history stays accurate. You can log today\u2019s workout from the week bar above.</div></div>
+      <div class="card"><div class="sess-body" style="padding:0">${sessionBodyHtml(existing)}</div></div>`;
+  } else {
+    showRing = true;
+    const key = iso + "|" + day.name;
+    if (!state.draft || state.draft.key !== key) state.draft = { key, vals: {} };
+    const vals = state.draft.vals;
+    const extraNames = [];
+    existing.forEach((l) => { if (!day.exercises.some((x) => x.name === l.exercise) && !extraNames.includes(l.exercise)) extraNames.push(l.exercise); });
+    (state.extras[key] || []).forEach((x) => { if (!day.exercises.some((p) => p.name === x.name) && !extraNames.includes(x.name)) extraNames.push(x.name); });
+    const items = day.exercises.map((x) => ({ ...x, extra: false })).concat(extraNames.map((name) => {
+      const fromLogs = existing.filter((l) => l.exercise === name).reduce((m, l) => Math.max(m, l.set_no), 0);
+      const fromAdd = ((state.extras[key] || []).find((x) => x.name === name) || {}).sets || 0;
+      return { name, sets: Math.max(fromLogs, fromAdd, 1), reps: "", extra: true };
+    }));
+
+    const cards = items.map((ex, ei) => {
+      const last = lastSession(ex.name, iso);
+      const lastTxt = last ? `Last time ${fmtShort(last.date)}: ` + last.sets.map((s) => `${kg(s.weight_kg)} x ${s.reps}`).join(", ") : "No history yet";
+      const lastMax = last ? Math.max(...last.sets.map((s) => Number(s.weight_kg))) : null;
+      const pre = ex.target_kg != null ? ex.target_kg : (lastMax && lastMax > 0 ? lastMax : "");
+      const rows = Array.from({ length: ex.sets }, (_, si) => {
+        const ev = existing.find((l) => l.exercise === ex.name && l.set_no === si + 1);
+        const wId = `w-${ei}-${si}`, rId = `r-${ei}-${si}`;
+        const w = vals[wId] !== undefined ? vals[wId] : ev ? kg(ev.weight_kg) : pre;
+        const r = vals[rId] !== undefined ? vals[rId] : ev ? ev.reps : "";
+        return `<div class="n num">${si + 1}</div>
+          <input data-w inputmode="decimal" type="number" min="0" step="0.5" id="${wId}" aria-label="${esc(ex.name)} set ${si + 1} weight in kg" value="${esc(w)}" placeholder="kg">
+          <input data-r inputmode="numeric" type="number" min="0" step="1" id="${rId}" aria-label="${esc(ex.name)} set ${si + 1} reps" value="${esc(r)}" placeholder="reps">`;
+      }).join("");
+      const thumb = HOW[ex.name]
+        ? `<button class="thumb" type="button" data-how="${esc(ex.name)}" aria-label="How to do ${esc(ex.name)}">${visual(ex.name)}<em>How to</em></button>`
+        : `<div class="thumb none">Custom</div>`;
+      const removable = ex.extra && !existing.some((l) => l.exercise === ex.name);
+      return `<section class="ex">
+        <div class="ex-head">${thumb}
+          <div class="ex-info">
+            <div class="ex-top"><h3>${esc(ex.name)}</h3>${ex.extra ? `<span class="pill x">Extra</span>` : `<span class="scheme num">${ex.sets} x ${esc(ex.reps)}</span>`}</div>
+            <div class="hints">
+              ${ex.target_kg != null ? `<span class="pill num">Target ${kg(ex.target_kg)} kg</span><span>${esc(ex.cue)}</span>` : ""}
+              <span>${esc(lastTxt)}</span>
+            </div>
+            ${removable ? `<button class="rmx" type="button" data-rm="${esc(ex.name)}">Remove</button>` : ""}
+          </div>
+        </div>
+        <div class="sets"><span class="col"></span><span class="col">Weight (kg)</span><span class="col">Reps</span>${rows}</div>
+      </section>`;
+    }).join("");
+
+    const known = Object.keys(HOW).map((n) => `<option value="${esc(n)}"></option>`).join("");
+    body = cards + `
+      <details class="addx" ${idx === -2 && !items.length ? "open" : ""}>
+        <summary>Add an extra exercise</summary>
+        <div class="addx-body">
+          <div class="field"><label for="xname">Exercise name</label>
+            <input id="xname" list="xlist" placeholder="Pick one or type your own" autocomplete="off"><datalist id="xlist">${known}</datalist></div>
+          <div class="field"><label for="xsets">Sets</label>
+            <select id="xsets">${[1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}" ${n === 3 ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+          <button class="btn ghost" type="button" id="xadd">Add</button>
+        </div>
+      </details>
+      <div class="actions"><button class="btn" id="saveSess" type="button">Save workout</button></div>
+      <p class="msg" id="msg" role="alert"></p>`;
+  }
+
+  const C = 263.9;
+  app.innerHTML = `
+  <div class="hero">
+    <div>
+      <h2>${WEEK_LONG[weekdayIdx(d)]}</h2>
+      <p class="sub" style="margin-top:8px">${d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}${day ? ", " + esc(day.name) : ""}</p>
+    </div>
+    ${showRing ? `<div class="ring" role="img" aria-label="Sets logged"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="42"/><circle class="bar" id="ringBar" cx="50" cy="50" r="42" stroke-dasharray="${C}" stroke-dashoffset="${C}" transform="rotate(-90 50 50)"/></svg><div class="ringtxt"><b id="ringN" class="num">0</b><span id="ringT"></span></div></div>` : ""}
+  </div>
+  <div class="weekbar" aria-label="This week">${weekHtml}</div>
+  <div class="picker">
+    <div><label for="sdate">Date</label><input type="date" id="sdate" value="${iso}" max="${todayISO}"></div>
+    <div><label for="sday">Workout</label><select id="sday">${dayOptions}</select></div>
+  </div>
+  ${body}`;
+
+  app.querySelectorAll(".wd").forEach((b) => (b.onclick = () => {
+    state.sessionDate = b.dataset.date;
+    state.sessionDayIdx = null;
+    render();
+  }));
+  $("#sdate").onchange = (e) => {
+    if (!e.target.value) return;
+    state.sessionDate = e.target.value;
+    state.sessionDayIdx = null;
+    render();
+  };
+  $("#sday").onchange = (e) => { state.sessionDayIdx = parseInt(e.target.value, 10); render(); };
+
+  if (day && !locked) {
+    const key = iso + "|" + day.name;
+    const plannedCount = day.exercises.length;
+
+    $("#xadd").onclick = () => {
+      const name = $("#xname").value.trim();
+      if (!name) return setMsg("Type or pick an exercise name.", "err");
+      const sets = parseInt($("#xsets").value, 10);
+      const canonical = Object.keys(HOW).find((n) => n.toLowerCase() === name.toLowerCase()) || name;
+      const list = state.extras[key] || (state.extras[key] = []);
+      if (!list.some((x) => x.name === canonical) && !day.exercises.some((x) => x.name === canonical)) list.push({ name: canonical, sets });
+      render();
+    };
+    app.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => {
+      state.extras[key] = (state.extras[key] || []).filter((x) => x.name !== b.dataset.rm);
+      Object.keys(state.draft.vals).forEach((id) => { if (Number(id.split("-")[1]) >= plannedCount) delete state.draft.vals[id]; });
+      render();
+    }));
+
+    $("#saveSess").onclick = async () => {
+      const rows = [];
+      const cards = app.querySelectorAll(".ex");
+      cards.forEach((card, ei) => {
+        const name = card.querySelector("h3").textContent;
+        card.querySelectorAll("input[data-r]").forEach((ri, si) => {
+          const reps = parseInt(ri.value, 10);
+          const wv = parseFloat(card.querySelectorAll("input[data-w]")[si].value);
+          if (reps > 0) rows.push({
+            user_id: state.user.id, logged_on: iso, day_name: day.name,
+            exercise: name, set_no: si + 1, weight_kg: wv > 0 ? wv : 0, reps
+          });
+        });
+      });
+      if (!rows.length) return setMsg("Enter reps for at least one set.", "err");
+      $("#saveSess").disabled = true;
+      setMsg("Saving...");
+      try {
+        const del = await db.from("workout_logs").delete()
+          .eq("user_id", state.user.id).eq("logged_on", iso).eq("day_name", day.name);
+        if (del.error) throw del.error;
+        const ins = await db.from("workout_logs").insert(rows);
+        if (ins.error) throw ins.error;
+        await loadLogs();
+        state.draft = null;
+        state.extras[key] = [];
+        render();
+        setMsg(`Workout saved: ${rows.length} sets logged.`, "good");
+      } catch (err) {
+        setMsg("Could not save: " + (err.message || err), "err");
+        $("#saveSess").disabled = false;
+      }
+    };
+    updateProgress();
+  }
+}
+
+function updateProgress() {
+  const bar = $("#ringBar");
+  if (!bar) return;
+  const inputs = [...document.querySelectorAll("input[data-r]")];
+  const total = inputs.length;
+  const done = inputs.filter((i) => parseInt(i.value, 10) > 0).length;
+  const C = 263.9;
+  bar.setAttribute("stroke-dashoffset", String(total ? C * (1 - done / total) : C));
+  $("#ringN").textContent = done;
+  $("#ringT").textContent = `of ${total} sets`;
+}
+
+/* ---------- rest timer ---------- */
+let restEnd = 0, restInt = null, restHide = null;
+function startRest(sec) {
+  restEnd = Date.now() + sec * 1000;
+  const bar = $("#restbar");
+  bar.hidden = false;
+  bar.classList.remove("done");
+  clearInterval(restInt); clearTimeout(restHide);
+  restInt = setInterval(tickRest, 250);
+  tickRest();
+}
+function tickRest() {
+  const left = Math.ceil((restEnd - Date.now()) / 1000);
+  if (left <= 0) {
+    clearInterval(restInt); restInt = null;
+    $("#restTxt").textContent = "Rest done. Next set!";
+    $("#restbar").classList.add("done");
+    if (navigator.vibrate) navigator.vibrate(200);
+    restHide = setTimeout(() => { $("#restbar").hidden = true; }, 4000);
+    return;
+  }
+  $("#restTxt").textContent = `Rest ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+}
+$("#restSkip").onclick = () => { clearInterval(restInt); clearTimeout(restHide); restInt = null; $("#restbar").hidden = true; };
+
+/* ---------- global listeners (survive re-renders) ---------- */
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.matches && t.matches("input[data-w], input[data-r]")) {
+    if (state.draft) state.draft.vals[t.id] = t.value;
+    updateProgress();
+  }
+});
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.matches && t.matches("input[data-r]") && parseInt(t.value, 10) > 0) startRest(90);
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-how]");
+  if (b) openHow(b.dataset.how);
+  const a = e.target.closest && e.target.closest("[data-addtoday]");
+  if (a) addToToday(a.dataset.addtoday);
+  if (e.target === $("#how")) $("#how").close();
+});
+
+/* ============ 9. Schedule ============ */
+function renderSchedule(app) {
+  const plan = state.schedule;
+  const todayIdx = weekdayIdx(new Date());
+  const byDay = {};
+  (plan ? plan.days : []).forEach((d) => { byDay[d.weekday] = d; });
+
+  const strip = WEEK.map((w, i) =>
+    byDay[i]
+      ? `<a class="on ${i === todayIdx ? "today" : ""}" href="#day-${i}"><b>${w}</b><span>${esc(byDay[i].name)}</span></a>`
+      : `<a class="off ${i === todayIdx ? "today" : ""}"><b>${w}</b><span>Rest</span></a>`
+  ).join("");
+
+  const cards = plan ? plan.days.map((d) => `
+    <article class="day" id="day-${d.weekday}">
+      <header><h3>${WEEK_LONG[d.weekday]}</h3><span>${esc(d.name)}</span></header>
+      <ol>${d.exercises.map((x) => `<li>
+        ${HOW[x.name] ? `<button class="mini" type="button" data-how="${esc(x.name)}" aria-label="How to do ${esc(x.name)}">${visual(x.name)}</button>` : ""}
+        <span class="nm">${esc(x.name)}${x.target_kg != null ? `<small class="num">Target ${kg(x.target_kg)} kg</small>` : ""}</span>
+        <span class="sr num">${x.sets} x ${esc(x.reps)}</span></li>`).join("")}</ol>
+    </article>`).join("") : "";
+
+  app.innerHTML = `
+  <div class="head">
+    <div><h2>Your<br>week</h2><p class="sub">${plan ? esc(plan.split) : "No schedule yet"}</p></div>
+    <div class="actions"><button class="btn" id="regen">Build next schedule</button></div>
+  </div>
+  ${plan ? `<p class="basis">${esc(plan.basis || "")}</p><nav class="strip" aria-label="Week overview">${strip}</nav><div class="days">${cards}</div>` : ""}
+  <p class="msg" id="msg" role="alert"></p>`;
+
+  $("#regen").onclick = async () => {
+    if (plan && !confirm("Build a new schedule from your logged workouts? It replaces the one you see now. Your past workouts stay in History.")) return;
+    $("#regen").disabled = true;
+    setMsg("Building...");
+    try {
+      const { id, created_at, ...values } = state.profile;
+      await saveProfile(values, true);
+      render();
+    } catch (err) {
+      setMsg("Could not build: " + (err.message || err), "err");
+      $("#regen").disabled = false;
+    }
+  };
+}
+
+/* ============ 9b. Exercise library ============ */
+const MACHINE_RE = /machine|pec deck|leg press|leg extension|leg curl|hack squat|pulldown|long pull|seated calf|leverage|calf press|smith|glute ham|torso rotation|cable/i;
+const isMachine = (n) => MACHINE_RE.test(n);
+function catOf(n) {
+  const first = HOW[n][2].split(",")[0].toLowerCase();
+  if (/core|abs|abdominal/.test(first)) return "Core";
+  if (/chest/.test(first)) return "Chest";
+  if (/lat|back|trap/.test(first)) return "Back";
+  if (/shoulder/.test(first)) return "Shoulders";
+  if (/quad|glute|hamstring|calve|thigh|abductor|adductor/.test(first)) return "Legs";
+  return "Arms";
+}
+function libMatches(n) {
+  const cat = state.libCat;
+  if (cat === "Machines" ? !isMachine(n) : cat !== "All" && catOf(n) !== cat) return false;
+  const q = state.libQ.trim().toLowerCase();
+  if (!q) return true;
+  const hay = (n + " " + (ALIAS[n] || "") + " " + HOW[n][2]).toLowerCase();
+  return q.split(/\s+/).every((w) => hay.includes(w));
+}
+function libGridHtml() {
+  const names = Object.keys(HOW).filter(libMatches).sort((a, b) => a.localeCompare(b));
+  if (!names.length) return `<div class="card rest-card"><h3>No match</h3><p class="sub">Try another word. You can also type any custom exercise in Add an extra exercise on Today.</p></div>`;
+  return `<div class="lib-grid">` + names.map((n) => `
+    <article class="lib-card">
+      <button class="lib-thumb" type="button" data-how="${esc(n)}" aria-label="How to do ${esc(n)}">${visual(n, true)}</button>
+      <div class="lib-info"><h3>${esc(n)}</h3><p class="sub">${esc(HOW[n][2])}</p>
+        <button class="btn ghost small" type="button" data-addtoday="${esc(n)}">Add to today</button></div>
+    </article>`).join("") + `</div>`;
+}
+function libCountText() {
+  const c = Object.keys(HOW).filter(libMatches).length;
+  return `${c} exercise${c === 1 ? "" : "s"}`;
+}
+function renderLibrary(app) {
+  const cats = ["All", "Machines", "Chest", "Back", "Shoulders", "Legs", "Arms", "Core"];
+  app.innerHTML = `
+  <div class="head"><div><h2>Library</h2><p class="sub">Machines, cables and free weights, with real photos. Tap a picture for the steps.</p></div></div>
+  <div class="lib-search"><label for="libq" class="sr" style="position:absolute;left:-9999px">Search exercises</label>
+    <input id="libq" type="search" placeholder="Search, e.g. pec deck, long pull, smith" value="${esc(state.libQ)}" autocomplete="off"></div>
+  <div class="chips" id="chips">${cats.map((c) => `<button class="chip" type="button" data-cat="${c}" aria-pressed="${state.libCat === c}">${c}</button>`).join("")}</div>
+  <p class="sub lib-count" id="libCount">${libCountText()}</p>
+  <p class="msg" id="msg" role="alert"></p>
+  <div id="libGrid">${libGridHtml()}</div>`;
+
+  const refresh = () => { $("#libGrid").innerHTML = libGridHtml(); $("#libCount").textContent = libCountText(); pauseMotionIfNeeded(); };
+  $("#libq").oninput = (e) => { state.libQ = e.target.value; refresh(); };
+  app.querySelectorAll(".chip").forEach((c) => (c.onclick = () => {
+    state.libCat = c.dataset.cat;
+    app.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.cat === state.libCat)));
+    refresh();
+  }));
+}
+
+function addToToday(name) {
+  const plan = state.schedule;
+  if (!plan) return setMsg("Build a schedule first, then you can add exercises to today.", "err");
+  const todayISO = localISO(new Date());
+  state.sessionDate = todayISO;
+  const idx = defaultDayIdx(plan, todayISO);
+  state.sessionDayIdx = idx >= 0 ? idx : -2;
+  const day = idx >= 0 ? plan.days[idx] : { name: "Extra workout", exercises: [] };
+  const key = todayISO + "|" + day.name;
+  const list = state.extras[key] || (state.extras[key] = []);
+  if (!list.some((x) => x.name === name) && !day.exercises.some((x) => x.name === name)) list.push({ name, sets: 3 });
+  state.view = "today";
+  render();
+  window.scrollTo(0, 0);
+}
+
+/* ============ 10. History ============ */
+function groupSessions() {
+  const map = new Map();
+  state.logs.forEach((l) => {
+    const k = l.logged_on + "|" + (l.day_name || "");
+    if (!map.has(k)) map.set(k, { date: l.logged_on, day: l.day_name || "Workout", rows: [] });
+    map.get(k).rows.push(l);
+  });
+  return [...map.values()].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+function renderHistory(app) {
+  const sessions = groupSessions();
+  const todayISO = localISO(new Date());
+  const week = sessions.filter((s) => daysBetween(s.date, todayISO) < 7);
+  const vol = (rows) => rows.reduce((t, r) => t + Number(r.weight_kg) * Number(r.reps), 0);
+  const weekVol = week.reduce((t, s) => t + vol(s.rows), 0);
+
+  const list = sessions.map((s) => `
+    <details class="sess">
+      <summary><div><b>${esc(fmtLong(s.date))}</b><span>${esc(s.day)}</span></div>
+        <span class="num">${s.rows.length} sets, ${Math.round(vol(s.rows)).toLocaleString("en-GB")} kg</span></summary>
+      <div class="sess-body">${sessionBodyHtml(s.rows)}
+        <div class="actions" style="margin-top:12px">
+          ${s.date === todayISO ? `<button class="btn ghost small" data-open="${esc(s.day)}">Open in Today</button>` : ""}
+          <button class="btn ghost small danger" data-del="${s.date}|${esc(s.day)}">Delete session</button>
+        </div></div>
+    </details>`).join("");
+
+  app.innerHTML = `
+  <div class="head"><div><h2>History</h2><p class="sub">Past sessions are locked. Only today can be edited.</p></div></div>
+  <dl class="stats">
+    <div class="stat"><dt>Sessions logged</dt><dd>${sessions.length}</dd></div>
+    <div class="stat"><dt>Last 7 days</dt><dd>${week.length}<small> sessions</small></dd></div>
+    <div class="stat"><dt>Volume, 7 days</dt><dd>${Math.round(weekVol).toLocaleString("en-GB")}<small> kg</small></dd></div>
+    <div class="stat"><dt>Last workout</dt><dd style="font-size:20px">${sessions.length ? esc(fmtShort(sessions[0].date)) : "None yet"}</dd></div>
+  </dl>
+  ${sessions.length ? list : `<div class="card rest-card"><h3>Nothing logged yet</h3><p class="sub">Finish a workout in Today and press Save workout. It shows up here with its date.</p></div>`}
+  <p class="msg" id="msg" role="alert"></p>`;
+
+  app.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => {
+    const day = b.dataset.open;
+    const idx = state.schedule ? state.schedule.days.findIndex((d) => d.name === day) : -1;
+    state.sessionDate = todayISO;
+    state.sessionDayIdx = idx >= 0 ? idx : day === "Extra workout" ? -2 : defaultDayIdx(state.schedule, todayISO);
+    state.view = "today";
+    render();
+    window.scrollTo(0, 0);
+  }));
+  app.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => {
+    const [date, day] = b.dataset.del.split("|");
+    if (!confirm("Delete this session? This cannot be undone.")) return;
+    b.disabled = true;
+    try {
+      const r = await db.from("workout_logs").delete()
+        .eq("user_id", state.user.id).eq("logged_on", date).eq("day_name", day);
+      if (r.error) throw r.error;
+      await loadLogs();
+      render();
+    } catch (err) {
+      setMsg("Could not delete: " + (err.message || err), "err");
+      b.disabled = false;
+    }
+  }));
+}
+
+/* ============ 11. Start ============ */
+async function init() {
+  render();
+  if (!configured) return;
+
+  db.auth.onAuthStateChange((event, session) => {
+    // do not await Supabase calls directly inside this callback
+    setTimeout(async () => {
+      state.user = session ? session.user : null;
+      if (state.user) {
+        try { await loadData(); } catch (e) { console.error(e); }
+        state.view = "today";
+        state.sessionDate = localISO(new Date());
+        state.sessionDayIdx = null;
+        state.draft = null;
+      } else {
+        state.profile = null; state.schedule = null; state.logs = []; state.extras = {}; state.draft = null;
+      }
+      state.ready = true;
+      render();
+    }, 0);
+  });
+
+  const { data } = await db.auth.getSession();
+  if (!data.session) { state.ready = true; render(); }
+}
+init();
+</script>
+</body>
+</html>
